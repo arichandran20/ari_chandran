@@ -487,7 +487,7 @@ class _ExamplesIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 280,
+      width: 296,
       height: 240,
       child: Stack(
         alignment: Alignment.center,
@@ -501,7 +501,7 @@ class _ExamplesIllustration extends StatelessWidget {
             ),
           ),
           Container(
-            width: 244,
+            width: 272,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -522,36 +522,41 @@ class _ExamplesIllustration extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'Calm',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: const Color(0xFF6D28D9),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Calm',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF6D28D9),
+                        ),
                       ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 6),
-                      child: Icon(
-                        Icons.swap_horiz_rounded,
-                        size: 16,
-                        color: Color(0xFF94A3B8),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(
+                          Icons.swap_horiz_rounded,
+                          size: 16,
+                          color: Color(0xFF94A3B8),
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Anxious',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.oppositeAccent,
+                      const Text(
+                        'Anxious',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: AppTheme.oppositeAccent,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF5F3FF),
@@ -568,20 +573,24 @@ class _ExamplesIllustration extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
+                const Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lightbulb_rounded,
                       size: 15,
                       color: AppTheme.highlightAccent,
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Usage Tip included',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.highlightAccent,
+                    SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        'Usage Tip included',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.highlightAccent,
+                        ),
                       ),
                     ),
                   ],
