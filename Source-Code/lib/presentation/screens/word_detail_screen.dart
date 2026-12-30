@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/services/tts_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../domain/entities/opposite_pair.dart';
@@ -25,6 +26,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   late OppositePair _currentPair;
   late int _currentIndex;
   bool _markedInitial = false;
+  String? _speakingKey;
 
   @override
   void initState() {
@@ -49,14 +51,51 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    TtsService.instance.stop();
+    super.dispose();
+  }
+
   void _goToIndex(int index) {
     final sequence = widget.pairSequence;
     if (sequence == null || index < 0 || index >= sequence.length) return;
+    TtsService.instance.stop();
     setState(() {
       _currentIndex = index;
       _currentPair = sequence[index];
+      _speakingKey = null;
     });
     OpporaScope.of(context).markStudied(_currentPair.id);
+  }
+
+  void _openRelatedPair(OppositePair related) {
+    TtsService.instance.stop();
+    setState(() {
+      _currentPair = related;
+      final sequence = widget.pairSequence;
+      _currentIndex =
+          sequence == null ? -1 : sequence.indexWhere((p) => p.id == related.id);
+      _speakingKey = null;
+    });
+    OpporaScope.of(context).markStudied(related.id);
+  }
+
+  Future<void> _speak(String key, String text) async {
+    setState(() => _speakingKey = key);
+    final ok = await TtsService.instance.speak(text);
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Pronunciation: "$text"')),
+        );
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (mounted && _speakingKey == key) {
+      setState(() => _speakingKey = null);
+    }
   }
 
   @override
@@ -68,13 +107,32 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     final isMastered = controller.isMastered(_currentPair.id);
     final sequence = widget.pairSequence;
     final hasPrev = sequence != null && _currentIndex > 0;
-    final hasNext =
-        sequence != null && _currentIndex >= 0 && _currentIndex < sequence.length - 1;
+    final hasNext = sequence != null &&
+        _currentIndex >= 0 &&
+        _currentIndex < sequence.length - 1;
+
+    final relatedPairs = controller
+        .pairsForCategory(_currentPair.category)
+        .where((pair) => pair.id != _currentPair.id)
+        .take(5)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Text('${_currentPair.word} ↔ ${_currentPair.opposite}'),
         actions: [
+          IconButton(
+            tooltip: 'Listen to both words',
+            onPressed: () => _speak(
+              'both',
+              '${_currentPair.word}. Opposite: ${_currentPair.opposite}.',
+            ),
+            icon: Icon(
+              _speakingKey == 'both'
+                  ? Icons.graphic_eq_rounded
+                  : Icons.volume_up_rounded,
+            ),
+          ),
           IconButton(
             tooltip: isSaved ? 'Remove from saved' : 'Save pair',
             onPressed: () => controller.toggleSaved(_currentPair.id),
@@ -94,16 +152,18 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Word Type / Category / Difficulty metadata tags
                 Wrap(
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xs,
                   children: [
                     Chip(
-                      avatar: const Icon(Icons.folder_outlined, size: 16),
-                      label: Text(_currentPair.category),
+                      avatar: const Icon(Icons.label_outline_rounded, size: 16),
+                      label: Text('Word type: ${_currentPair.partOfSpeech}'),
                     ),
                     Chip(
-                      label: Text(_currentPair.partOfSpeech),
+                      avatar: const Icon(Icons.folder_outlined, size: 16),
+                      label: Text(_currentPair.category),
                     ),
                     Chip(
                       label: Text(_currentPair.difficulty.label),
@@ -120,24 +180,38 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
+
+                // Original Word & Opposite Word cards with Meaning, Pronunciation, Example & TTS
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final sideBySide = constraints.maxWidth >= 560;
                     final wordCard = _DefinitionCard(
-                      label: 'WORD',
+                      label: 'ORIGINAL WORD',
                       term: _currentPair.word,
                       phonetic: _currentPair.wordPhonetic,
+                      wordType: _currentPair.partOfSpeech,
                       definition: _currentPair.wordDefinition,
                       example: _currentPair.wordExample,
                       accent: colors.primary,
+                      isSpeakingWord: _speakingKey == 'word',
+                      isSpeakingExample: _speakingKey == 'word_ex',
+                      onSpeakWord: () => _speak('word', _currentPair.word),
+                      onSpeakExample: () =>
+                          _speak('word_ex', _currentPair.wordExample),
                     );
                     final oppositeCard = _DefinitionCard(
-                      label: 'OPPOSITE',
+                      label: 'OPPOSITE WORD',
                       term: _currentPair.opposite,
                       phonetic: _currentPair.oppositePhonetic,
+                      wordType: _currentPair.partOfSpeech,
                       definition: _currentPair.oppositeDefinition,
                       example: _currentPair.oppositeExample,
                       accent: AppTheme.oppositeAccent,
+                      isSpeakingWord: _speakingKey == 'opp',
+                      isSpeakingExample: _speakingKey == 'opp_ex',
+                      onSpeakWord: () => _speak('opp', _currentPair.opposite),
+                      onSpeakExample: () =>
+                          _speak('opp_ex', _currentPair.oppositeExample),
                     );
 
                     if (sideBySide) {
@@ -160,6 +234,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
+
+                // Usage tip card
                 Card(
                   color: colors.tertiaryContainer.withValues(alpha: 0.45),
                   child: Padding(
@@ -171,7 +247,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                           padding: const EdgeInsets.all(AppSpacing.xs),
                           decoration: BoxDecoration(
                             color: colors.tertiary.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusSm),
                           ),
                           child: Icon(
                             Icons.lightbulb_outline_rounded,
@@ -202,6 +279,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
+
+                // Quick context check
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -225,15 +304,72 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
+
+                // Related words section
+                if (relatedPairs.isNotEmpty) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.hub_outlined,
+                                size: 18,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                'Related Words',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'More opposite pairs in ${_currentPair.category}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              for (final related in relatedPairs)
+                                ActionChip(
+                                  avatar: const Icon(
+                                    Icons.swap_horiz_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    '${related.word} ↔ ${related.opposite}',
+                                  ),
+                                  onPressed: () => _openRelatedPair(related),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+
+                // Actions
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
                     FilledButton.icon(
-                      onPressed: () {
-                        controller.toggleMastered(_currentPair.id);
-                      },
+                      onPressed: () =>
+                          controller.toggleMastered(_currentPair.id),
                       style: isMastered
                           ? FilledButton.styleFrom(
                               backgroundColor: AppTheme.successColor,
@@ -258,6 +394,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                     ),
                   ],
                 ),
+
                 if (sequence != null && sequence.length > 1) ...[
                   const SizedBox(height: AppSpacing.xl),
                   const Divider(),
@@ -265,7 +402,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   Row(
                     children: [
                       TextButton.icon(
-                        onPressed: hasPrev ? () => _goToIndex(_currentIndex - 1) : null,
+                        onPressed:
+                            hasPrev ? () => _goToIndex(_currentIndex - 1) : null,
                         icon: const Icon(Icons.arrow_back_rounded),
                         label: const Text('Previous'),
                       ),
@@ -278,7 +416,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                       ),
                       const Spacer(),
                       TextButton.icon(
-                        onPressed: hasNext ? () => _goToIndex(_currentIndex + 1) : null,
+                        onPressed:
+                            hasNext ? () => _goToIndex(_currentIndex + 1) : null,
                         icon: const Icon(Icons.arrow_forward_rounded),
                         label: const Text('Next'),
                       ),
@@ -299,17 +438,27 @@ class _DefinitionCard extends StatelessWidget {
     required this.label,
     required this.term,
     required this.phonetic,
+    required this.wordType,
     required this.definition,
     required this.example,
     required this.accent,
+    required this.isSpeakingWord,
+    required this.isSpeakingExample,
+    required this.onSpeakWord,
+    required this.onSpeakExample,
   });
 
   final String label;
   final String term;
   final String phonetic;
+  final String wordType;
   final String definition;
   final String example;
   final Color accent;
+  final bool isSpeakingWord;
+  final bool isSpeakingExample;
+  final VoidCallback onSpeakWord;
+  final VoidCallback onSpeakExample;
 
   @override
   Widget build(BuildContext context) {
@@ -326,22 +475,43 @@ class _DefinitionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    label,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
                 ),
-              ),
+                const Spacer(),
+                IconButton.filledTonal(
+                  tooltip: 'Pronounce $term',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onSpeakWord,
+                  style: IconButton.styleFrom(
+                    backgroundColor: accent.withValues(alpha: 0.12),
+                    foregroundColor: accent,
+                  ),
+                  icon: Icon(
+                    isSpeakingWord
+                        ? Icons.graphic_eq_rounded
+                        : Icons.volume_up_rounded,
+                    size: 18,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               term,
               style: theme.textTheme.headlineMedium?.copyWith(
@@ -350,12 +520,22 @@ class _DefinitionCard extends StatelessWidget {
               ),
             ),
             Text(
-              phonetic,
-              style: theme.textTheme.bodyMedium?.copyWith(
+              '$phonetic  •  $wordType',
+              style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Meaning',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 2),
             Text(
               definition,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
@@ -371,12 +551,31 @@ class _DefinitionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Example',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Example sentence',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: onSpeakExample,
+                        borderRadius: BorderRadius.circular(999),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Icon(
+                            isSpeakingExample
+                                ? Icons.graphic_eq_rounded
+                                : Icons.volume_up_outlined,
+                            size: 16,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -434,7 +633,11 @@ class _InlineRevealAnswerState extends State<_InlineRevealAnswer> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_rounded, size: 18, color: AppTheme.successColor),
+          const Icon(
+            Icons.check_circle_rounded,
+            size: 18,
+            color: AppTheme.successColor,
+          ),
           const SizedBox(width: AppSpacing.xs),
           Text(
             'Answer: ${widget.answer}',
