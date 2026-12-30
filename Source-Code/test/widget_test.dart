@@ -155,12 +155,14 @@ void main() {
 
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
-      expect(find.text('Search Opposites'), findsOneWidget);
+      expect(find.text('Smart Search'), findsOneWidget);
+      expect(find.text('Popular searches'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'ancient');
       await tester.pumpAndSettle();
-      expect(find.text('Ancient'), findsOneWidget);
-      expect(find.text('Modern'), findsOneWidget);
+      expect(find.text('Ancient'), findsWidgets);
+      expect(find.text('Modern'), findsWidgets);
+      expect(find.text('Tap for usage tip & context quiz →'), findsOneWidget);
 
       await tester.tap(find.text('Cards'));
       await tester.pumpAndSettle();

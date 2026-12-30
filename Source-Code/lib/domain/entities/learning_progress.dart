@@ -6,6 +6,7 @@ class LearningProgress {
     this.masteredIds = const <String>{},
     this.studiedIds = const <String>{},
     this.recentIds = const <String>[],
+    this.recentSearches = const <String>[],
     this.quizHistory = const <QuizResult>[],
     this.streakDays = 0,
     this.lastStudyDateIso,
@@ -16,6 +17,7 @@ class LearningProgress {
   final Set<String> masteredIds;
   final Set<String> studiedIds;
   final List<String> recentIds;
+  final List<String> recentSearches;
   final List<QuizResult> quizHistory;
   final int streakDays;
   final String? lastStudyDateIso;
@@ -26,6 +28,7 @@ class LearningProgress {
     Set<String>? masteredIds,
     Set<String>? studiedIds,
     List<String>? recentIds,
+    List<String>? recentSearches,
     List<QuizResult>? quizHistory,
     int? streakDays,
     String? lastStudyDateIso,
@@ -36,6 +39,7 @@ class LearningProgress {
       masteredIds: masteredIds ?? this.masteredIds,
       studiedIds: studiedIds ?? this.studiedIds,
       recentIds: recentIds ?? this.recentIds,
+      recentSearches: recentSearches ?? this.recentSearches,
       quizHistory: quizHistory ?? this.quizHistory,
       streakDays: streakDays ?? this.streakDays,
       lastStudyDateIso: lastStudyDateIso ?? this.lastStudyDateIso,
@@ -48,6 +52,7 @@ class LearningProgress {
         'masteredIds': masteredIds.toList(),
         'studiedIds': studiedIds.toList(),
         'recentIds': recentIds,
+        'recentSearches': recentSearches,
         'quizHistory': quizHistory.map((item) => item.toJson()).toList(),
         'streakDays': streakDays,
         'lastStudyDateIso': lastStudyDateIso,
@@ -68,6 +73,7 @@ class LearningProgress {
       masteredIds: _readStringSet(json['masteredIds']),
       studiedIds: _readStringSet(json['studiedIds']),
       recentIds: _readStringList(json['recentIds']),
+      recentSearches: _readStringList(json['recentSearches']),
       quizHistory: quizList,
       streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
       lastStudyDateIso: json['lastStudyDateIso'] as String?,

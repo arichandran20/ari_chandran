@@ -153,6 +153,73 @@ class OpporaController extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<String> get recentSearches => _progress.recentSearches;
+
+  static const List<String> popularSearchTerms = [
+    'Calm',
+    'Ancient',
+    'Borrow',
+    'Abundant',
+    'Brave',
+    'Flexible',
+    'Transparent',
+    'Logical',
+  ];
+
+  List<String> getSearchSuggestions(String rawQuery) {
+    final query = rawQuery.trim().toLowerCase();
+    if (query.isEmpty) {
+      return popularSearchTerms;
+    }
+    final exactPrefix = <String>[];
+    final containsMatch = <String>[];
+    final seen = <String>{};
+
+    void addCandidate(String term) {
+      final lower = term.toLowerCase();
+      if (!seen.add(lower)) return;
+      if (lower.startsWith(query)) {
+        exactPrefix.add(term);
+      } else if (lower.contains(query)) {
+        containsMatch.add(term);
+      }
+    }
+
+    for (final pair in allPairs) {
+      addCandidate(pair.word);
+      addCandidate(pair.opposite);
+    }
+    return [...exactPrefix, ...containsMatch].take(8).toList();
+  }
+
+  Future<void> addRecentSearch(String rawQuery) async {
+    final cleaned = rawQuery.trim();
+    if (cleaned.length < 2) return;
+    final next = List<String>.from(_progress.recentSearches)
+      ..removeWhere((item) => item.toLowerCase() == cleaned.toLowerCase())
+      ..insert(0, cleaned);
+    if (next.length > 8) {
+      next.removeRange(8, next.length);
+    }
+    _progress = _progress.copyWith(recentSearches: next);
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
+  Future<void> removeRecentSearch(String query) async {
+    final next = List<String>.from(_progress.recentSearches)
+      ..removeWhere((item) => item.toLowerCase() == query.toLowerCase());
+    _progress = _progress.copyWith(recentSearches: next);
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
+  Future<void> clearRecentSearches() async {
+    _progress = _progress.copyWith(recentSearches: const <String>[]);
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
   void clearExploreFilters() {
     _searchQuery = '';
     _selectedCategory = null;
