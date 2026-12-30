@@ -318,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisCount: columns == 1 ? 2 : columns,
                     crossAxisSpacing: AppSpacing.sm,
                     mainAxisSpacing: AppSpacing.sm,
-                    childAspectRatio: columns == 1 ? 1.32 : 1.72,
+                    mainAxisExtent: 146,
                   ),
                   itemBuilder: (context, index) {
                     final category = categories[index];
@@ -570,24 +570,28 @@ class _DailySpotlightCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  'WORD PAIR OF THE DAY',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.9,
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'WORD PAIR OF THE DAY',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.9,
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.xs),
               IconButton(
                 tooltip: isSaved ? 'Remove bookmark' : 'Save pair',
                 onPressed: onToggleSaved,
@@ -908,7 +912,10 @@ class _LearningLevelCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           level.label,
@@ -919,7 +926,6 @@ class _LearningLevelCard extends StatelessWidget {
                                 : colors.onSurfaceVariant,
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
