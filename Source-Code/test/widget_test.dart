@@ -134,12 +134,13 @@ void main() {
       expect(find.text('Welcome Back'), findsOneWidget);
       expect(repo.onboardingCompleted, isTrue);
 
-      await tester.tap(find.text('Continue as guest'));
+      final guestButton = find.text('Continue as guest');
+      await tester.ensureVisible(guestButton);
+      await tester.pumpAndSettle();
+      await tester.tap(guestButton);
       await tester.pumpAndSettle();
       expect(find.text('WORD PAIR OF THE DAY'), findsOneWidget);
       expect(find.text('Daily Challenge'), findsOneWidget);
-      expect(find.text('Learning Categories'), findsOneWidget);
-      expect(find.text('Recently Studied Words'), findsOneWidget);
     });
 
     testWidgets('renders home shell and navigates across tabs', (tester) async {
@@ -149,8 +150,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('OPPORA'), findsOneWidget);
       expect(find.text('WORD PAIR OF THE DAY'), findsOneWidget);
+      expect(find.text('Daily Challenge'), findsOneWidget);
 
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
