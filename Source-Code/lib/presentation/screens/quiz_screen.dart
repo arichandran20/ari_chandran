@@ -9,6 +9,7 @@ import '../../domain/entities/quiz_question.dart';
 import '../widgets/category_chip_bar.dart';
 import '../widgets/oppora_scope.dart';
 import '../widgets/quiz_option_tile.dart';
+import 'quiz_result_screen.dart';
 
 enum _QuizStage { setup, active, summary }
 
@@ -412,123 +413,13 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildSummary(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final score = _records.where((r) => r.isCorrect).length;
-    final total = _records.length;
-    final percentage = total == 0 ? 0 : ((score / total) * 100).round();
-    final headline = percentage >= 80
-        ? 'Outstanding work!'
-        : percentage >= 60
-            ? 'Great progress!'
-            : 'Good warm-up!';
-
-    return ListView(
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: (percentage >= 60
-                            ? AppTheme.successColor
-                            : AppTheme.highlightAccent)
-                        .withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    percentage >= 80
-                        ? Icons.emoji_events_rounded
-                        : Icons.trending_up_rounded,
-                    size: 40,
-                    color: percentage >= 60
-                        ? AppTheme.successColor
-                        : AppTheme.highlightAccent,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(headline, style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 4),
-                Text(
-                  'You scored $score out of $total ($percentage%)',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          setState(() => _stage = _QuizStage.setup),
-                      icon: const Icon(Icons.tune_rounded),
-                      label: const Text('Change settings'),
-                    ),
-                    FilledButton.icon(
-                      onPressed: _startQuiz,
-                      icon: const Icon(Icons.replay_rounded),
-                      label: const Text('Play again'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text('Answer Review', style: theme.textTheme.titleLarge),
-        const SizedBox(height: AppSpacing.sm),
-        for (final record in _records) ...[
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    record.isCorrect
-                        ? Icons.check_circle_rounded
-                        : Icons.cancel_rounded,
-                    color: record.isCorrect
-                        ? AppTheme.successColor
-                        : colors.error,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${record.question.pair.word} ↔ ${record.question.pair.opposite}',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          record.isCorrect
-                              ? 'Your answer: ${record.selectedAnswer}'
-                              : 'Your answer: ${record.selectedAnswer} • Correct: ${record.question.correctAnswer}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
-      ],
+    return QuizResultScreen(
+      records: _records,
+      modeTitle: _mode.title,
+      categoryLabel: _selectedCategory,
+      onRetry: _startQuiz,
+      onChangeSettings: () => setState(() => _stage = _QuizStage.setup),
+      embedded: true,
     );
   }
 }

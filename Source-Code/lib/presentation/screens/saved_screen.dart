@@ -4,6 +4,8 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../domain/entities/opposite_pair.dart';
+import '../controllers/oppora_controller.dart';
+import '../widgets/category_chip_bar.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/oppora_scope.dart';
 import '../widgets/word_pair_card.dart';
@@ -64,21 +66,12 @@ class SavedScreen extends StatelessWidget {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      // Saved tab
-                      savedPairs.isEmpty
-                          ? EmptyStateView(
-                              icon: Icons.bookmark_border_rounded,
-                              title: 'No saved word pairs yet',
-                              message:
-                                  'Tap the bookmark icon on any opposite pair to save it for quick revision.',
-                              actionLabel: 'Browse words',
-                              onAction: () => controller.setTabIndex(1),
-                            )
-                          : _PairListView(
-                              pairs: savedPairs,
-                              onTapPair: (pair) =>
-                                  _openDetail(context, pair, savedPairs),
-                            ),
+                      // Saved tab (with search, category filter, remove & revision)
+                      _SavedWordsTab(
+                        savedPairs: savedPairs,
+                        onOpenDetail: (pair, sequence) =>
+                            _openDetail(context, pair, sequence),
+                      ),
 
                       // Mastered tab
                       masteredPairs.isEmpty
@@ -297,6 +290,197 @@ class SavedScreen extends StatelessWidget {
             );
           },
         );
+      },
+    );
+  }
+}
+
+class _SavedWordsTab extends StatefulWidget {
+  const _SavedWordsTab({
+    required this.savedPairs,
+    required this.onOpenDetail,
+  });
+
+  final List<OppositePair> savedPairs;
+  final void Function(OppositePair pair, List<OppositePair> sequence)
+      onOpenDetail;
+
+  @override
+  State<_SavedWordsTab> createState() => _SavedWordsTabState();
+}
+
+class _SavedWordsTabState extends State<_SavedWordsTab> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  String? _selectedCategory;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = OpporaScope.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    if (widget.savedPairs.isEmpty) {
+      return EmptyStateView(
+        icon: Icons.bookmark_border_rounded,
+        title: 'No saved word pairs yet',
+        message:
+            'Tap the bookmark icon on any opposite pair to save it for quick revision.',
+        actionLabel: 'Browse words',
+        onAction: () => controller.setTabIndex(1),
+      );
+    }
+
+    final categories = widget.savedPairs
+        .map((p) => p.category)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final filtered = widget.savedPairs.where((pair) {
+      final matchesCat =
+          _selectedCategory == null || pair.category == _selectedCategory;
+      return matchesCat && pair.matchesQuery(_query);
+    }).toList();
+
+    final columns = Responsive.gridColumns(context, max: 3);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Search saved words
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _query = value),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Search your saved pairs…',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    tooltip: 'Clear search',
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _query = '');
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  )
+                : null,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+
+        // Category filter chips
+        if (categories.length > 1) ...[
+          CategoryChipBar(
+            categories: categories,
+            selectedCategory: _selectedCategory,
+            onSelected: (cat) => setState(() => _selectedCategory = cat),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+
+        // Revision bar
+        Row(
+          children: [
+            Text(
+              '${filtered.length} saved ${filtered.length == 1 ? 'pair' : 'pairs'}',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const Spacer(),
+            if (filtered.isNotEmpty)
+              FilledButton.tonalIcon(
+                onPressed: () =>
+                    widget.onOpenDetail(filtered.first, filtered),
+                icon: const Icon(Icons.auto_stories_rounded, size: 18),
+                label: const Text('Start Revision'),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+
+        // Saved list / grid
+        Expanded(
+          child: filtered.isEmpty
+              ? EmptyStateView(
+                  icon: Icons.filter_list_off_rounded,
+                  title: 'No matches in saved pairs',
+                  message:
+                      'Try clearing your search or choosing another category filter.',
+                  actionLabel: 'Clear filters',
+                  onAction: () {
+                    _searchController.clear();
+                    setState(() {
+                      _query = '';
+                      _selectedCategory = null;
+                    });
+                  },
+                )
+              : columns == 1
+                  ? ListView.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.sm),
+                      itemBuilder: (context, index) => _buildSavedCard(
+                        context,
+                        controller,
+                        filtered[index],
+                        filtered,
+                      ),
+                    )
+                  : GridView.builder(
+                      itemCount: filtered.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: AppSpacing.sm,
+                        mainAxisSpacing: AppSpacing.sm,
+                        mainAxisExtent: 176,
+                      ),
+                      itemBuilder: (context, index) => _buildSavedCard(
+                        context,
+                        controller,
+                        filtered[index],
+                        filtered,
+                      ),
+                    ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSavedCard(
+    BuildContext context,
+    OpporaController controller,
+    OppositePair pair,
+    List<OppositePair> sequence,
+  ) {
+    return WordPairCard(
+      pair: pair,
+      isSaved: true,
+      isMastered: controller.isMastered(pair.id),
+      onTap: () => widget.onOpenDetail(pair, sequence),
+      onToggleSaved: () {
+        controller.toggleSaved(pair.id);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text('Removed "${pair.word} ↔ ${pair.opposite}"'),
+              action: SnackBarAction(
+                label: 'Undo',
+                onPressed: () => controller.toggleSaved(pair.id),
+              ),
+            ),
+          );
       },
     );
   }
