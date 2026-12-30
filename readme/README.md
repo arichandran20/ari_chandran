@@ -97,3 +97,12 @@ OPPORA is built offline-first using **Hive** (`OfflineHiveStore`) alongside `sha
 - Enable or disable daily vocabulary reminders from **Library → Settings**.
 - Choose a preferred reminder time using Material 3 `showTimePicker`.
 - Preferences are persisted locally across app restarts.
+
+## Admin Dashboard
+
+Accessible via **Library → Settings → Admin dashboard**, administrators can manage content across 4 tabs:
+
+- **Stats**: Live total word pairs, words studied, mastered count, quizzes taken, average score, bookmarks, active streak, difficulty breakdown, and category counts.
+- **Words**: Add, edit, and delete opposite-word pairs (meanings, examples, word type, category, difficulty, usage tips).
+- **Categories**: Add, rename (cascading to existing pairs), and delete categories.
+- **Quizzes**: Add, edit, and delete custom MCQ quiz questions with explanations.
