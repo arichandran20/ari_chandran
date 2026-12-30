@@ -8,6 +8,7 @@ import 'domain/repositories/progress_repository.dart';
 import 'domain/repositories/word_repository.dart';
 import 'presentation/controllers/oppora_controller.dart';
 import 'presentation/screens/home_shell_screen.dart';
+import 'presentation/screens/splash_screen.dart';
 import 'presentation/widgets/oppora_scope.dart';
 
 class OpporaApp extends StatefulWidget {
@@ -16,11 +17,13 @@ class OpporaApp extends StatefulWidget {
     this.wordRepository,
     this.progressRepository,
     this.controller,
+    this.showSplash = true,
   });
 
   final WordRepository? wordRepository;
   final ProgressRepository? progressRepository;
   final OpporaController? controller;
+  final bool showSplash;
 
   @override
   State<OpporaApp> createState() => _OpporaAppState();
@@ -67,7 +70,9 @@ class _OpporaAppState extends State<OpporaApp> {
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: _controller.themeMode,
-            home: const HomeShellScreen(),
+            home: widget.showSplash
+                ? const SplashScreen()
+                : const HomeShellScreen(),
           );
         },
       ),

@@ -96,9 +96,25 @@ void main() {
   });
 
   group('OPPORA Widget Tests', () {
-    testWidgets('renders home shell and navigates across tabs', (tester) async {
+    testWidgets('renders splash screen with logo and floating pairs', (tester) async {
       final repo = _InMemoryProgressRepository();
       await tester.pumpWidget(OpporaApp(progressRepository: repo));
+      await tester.pump(const Duration(milliseconds: 800));
+
+      expect(find.text('OPPORA'), findsOneWidget);
+      expect(find.text('Hot'), findsOneWidget);
+      expect(find.text('Cold'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pumpAndSettle();
+      expect(find.text('WORD PAIR OF THE DAY'), findsOneWidget);
+    });
+
+    testWidgets('renders home shell and navigates across tabs', (tester) async {
+      final repo = _InMemoryProgressRepository();
+      await tester.pumpWidget(
+        OpporaApp(progressRepository: repo, showSplash: false),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('OPPORA'), findsOneWidget);
@@ -130,7 +146,9 @@ void main() {
 
     testWidgets('completes a quiz flow and shows results', (tester) async {
       final repo = _InMemoryProgressRepository();
-      await tester.pumpWidget(OpporaApp(progressRepository: repo));
+      await tester.pumpWidget(
+        OpporaApp(progressRepository: repo, showSplash: false),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Quiz'));
