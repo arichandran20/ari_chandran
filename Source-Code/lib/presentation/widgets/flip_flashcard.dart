@@ -95,13 +95,20 @@ class _FlashcardFront extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Chip(
-                        label: Text(pair.category),
-                        visualDensity: VisualDensity.compact,
+                      Flexible(
+                        child: Chip(
+                          label: Text(
+                            pair.category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 4),
                       IconButton(
                         tooltip: 'Pronounce ${pair.word} slowly',
+                        visualDensity: VisualDensity.compact,
                         onPressed: () => TtsService.instance.speak(
                           pair.word,
                           speedOverride: SpeechSpeed.slow,
@@ -113,6 +120,7 @@ class _FlashcardFront extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: 'Pronounce ${pair.word}',
+                        visualDensity: VisualDensity.compact,
                         onPressed: () => TtsService.instance.speak(pair.word),
                         icon: Icon(
                           Icons.volume_up_rounded,
@@ -121,6 +129,7 @@ class _FlashcardFront extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: isSaved ? 'Remove bookmark' : 'Save pair',
+                        visualDensity: VisualDensity.compact,
                         onPressed: onToggleSaved,
                         icon: Icon(
                           isSaved
@@ -190,10 +199,14 @@ class _FlashcardFront extends StatelessWidget {
                         color: colors.primary,
                       ),
                       const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        'Tap card to reveal opposite',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: colors.primary,
+                      Flexible(
+                        child: Text(
+                          'Tap card to reveal opposite',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colors.primary,
+                          ),
                         ),
                       ),
                     ],
@@ -249,26 +262,32 @@ class _FlashcardBack extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.oppositeAccent.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          'Opposite of ${pair.word}',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: AppTheme.oppositeAccent,
-                            fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color:
+                                AppTheme.oppositeAccent.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'Opposite of ${pair.word}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: AppTheme.oppositeAccent,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 4),
                       IconButton(
                         tooltip: 'Pronounce ${pair.opposite} slowly',
+                        visualDensity: VisualDensity.compact,
                         onPressed: () => TtsService.instance.speak(
                           pair.opposite,
                           speedOverride: SpeechSpeed.slow,
@@ -280,6 +299,7 @@ class _FlashcardBack extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: 'Pronounce ${pair.opposite}',
+                        visualDensity: VisualDensity.compact,
                         onPressed: () =>
                             TtsService.instance.speak(pair.opposite),
                         icon: const Icon(
@@ -289,6 +309,7 @@ class _FlashcardBack extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: isSaved ? 'Remove bookmark' : 'Save pair',
+                        visualDensity: VisualDensity.compact,
                         onPressed: onToggleSaved,
                         icon: Icon(
                           isSaved

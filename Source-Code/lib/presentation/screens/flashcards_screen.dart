@@ -195,116 +195,197 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                             onRestart: () => _rebuildDeck(shuffle: false),
                             onShuffle: () => _rebuildDeck(shuffle: true),
                           )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
+                        : LayoutBuilder(
+                            builder: (context, deckConstraints) {
+                              final controls = Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(
-                                    'Card ${_currentIndex + 1} of ${_deck.length}',
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: colors.onSurfaceVariant,
-                                    ),
+                                  // Primary navigation controls: Previous • Flip • Next
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                            ),
+                                          ),
+                                          onPressed: _currentIndex > 0
+                                              ? _goToPrevious
+                                              : null,
+                                          icon: const Icon(
+                                            Icons.arrow_back_rounded,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'Previous',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Expanded(
+                                        child: FilledButton.tonalIcon(
+                                          style: FilledButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                            ),
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _isFlipped = !_isFlipped,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.flip_rounded,
+                                            size: 16,
+                                          ),
+                                          label: Text(
+                                            _isFlipped ? 'Front' : 'Flip',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          style: FilledButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                            ),
+                                          ),
+                                          onPressed: _goToNext,
+                                          icon: const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'Next',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const Spacer(),
-                                  Text(
-                                    '$_sessionMastered mastered',
-                                    style: theme.textTheme.labelMedium?.copyWith(
-                                      color: AppTheme.successColor,
-                                      fontWeight: FontWeight.w700,
+                                  const SizedBox(height: AppSpacing.xs),
+                                  // Self-assessment mastery buttons
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          onPressed: () => _rateCard(false),
+                                          icon: const Icon(
+                                            Icons.replay_rounded,
+                                            size: 18,
+                                          ),
+                                          label: const Text(
+                                            'Still Learning',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          onPressed: () => _rateCard(true),
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor:
+                                                AppTheme.successColor,
+                                            foregroundColor: Colors.white,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.check_rounded,
+                                            size: 18,
+                                          ),
+                                          label: const Text(
+                                            'Got It',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              );
+
+                              final card = FlipFlashcard(
+                                pair: _deck[_currentIndex],
+                                isFlipped: _isFlipped,
+                                isSaved:
+                                    controller.isSaved(_deck[_currentIndex].id),
+                                onFlip: () =>
+                                    setState(() => _isFlipped = !_isFlipped),
+                                onToggleSaved: () => controller
+                                    .toggleSaved(_deck[_currentIndex].id),
+                              );
+
+                              final progressHeader = Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Card ${_currentIndex + 1} of ${_deck.length}',
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        '$_sessionMastered mastered',
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                          color: AppTheme.successColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: LinearProgressIndicator(
+                                      value: (_currentIndex + 1) / _deck.length,
+                                      minHeight: 7,
+                                      backgroundColor:
+                                          colors.surfaceContainerHighest,
                                     ),
                                   ),
                                 ],
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(999),
-                                child: LinearProgressIndicator(
-                                  value: (_currentIndex + 1) / _deck.length,
-                                  minHeight: 7,
-                                  backgroundColor:
-                                      colors.surfaceContainerHighest,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Expanded(
-                                child: FlipFlashcard(
-                                  pair: _deck[_currentIndex],
-                                  isFlipped: _isFlipped,
-                                  isSaved:
-                                      controller.isSaved(_deck[_currentIndex].id),
-                                  onFlip: () =>
-                                      setState(() => _isFlipped = !_isFlipped),
-                                  onToggleSaved: () => controller
-                                      .toggleSaved(_deck[_currentIndex].id),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              // Primary navigation controls: Previous • Flip • Next
-                              Row(
+                              );
+
+                              if (deckConstraints.maxHeight < 390) {
+                                return SingleChildScrollView(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      progressHeader,
+                                      const SizedBox(height: AppSpacing.sm),
+                                      SizedBox(height: 260, child: card),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      controls,
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: _currentIndex > 0
-                                          ? _goToPrevious
-                                          : null,
-                                      icon: const Icon(Icons.arrow_back_rounded,
-                                          size: 18),
-                                      label: const Text('Previous'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.xs),
-                                  Expanded(
-                                    child: FilledButton.tonalIcon(
-                                      onPressed: () => setState(
-                                        () => _isFlipped = !_isFlipped,
-                                      ),
-                                      icon: const Icon(Icons.flip_rounded,
-                                          size: 18),
-                                      label: Text(_isFlipped ? 'Front' : 'Flip'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.xs),
-                                  Expanded(
-                                    child: FilledButton.icon(
-                                      onPressed: _goToNext,
-                                      icon: const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 18,
-                                      ),
-                                      label: const Text('Next'),
-                                    ),
-                                  ),
+                                  progressHeader,
+                                  const SizedBox(height: AppSpacing.md),
+                                  Expanded(child: card),
+                                  const SizedBox(height: AppSpacing.md),
+                                  controls,
                                 ],
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              // Self-assessment mastery buttons
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => _rateCard(false),
-                                      icon: const Icon(Icons.replay_rounded,
-                                          size: 18),
-                                      label: const Text('Still Learning'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Expanded(
-                                    child: FilledButton.icon(
-                                      onPressed: () => _rateCard(true),
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: AppTheme.successColor,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      icon: const Icon(Icons.check_rounded,
-                                          size: 18),
-                                      label: const Text('Got It'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                              );
+                            },
                           ),
               ),
             ],
