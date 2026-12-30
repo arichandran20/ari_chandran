@@ -57,3 +57,24 @@ OPPORA ships with **84 curated opposite-word pairs** organized across **9 catego
 - **Advanced**: Unlocks after mastering **10 pairs** or completing **2 quizzes**.
 
 Every pair includes phonetics, word type, definitions, **3 easy example sentences** with dual-colour highlighting, and a plain-English usage guide.
+
+## Clean Architecture
+
+```text
+Source-Code/lib/
+├── core/
+│   ├── constants/        # App metadata, storage keys, spacing & breakpoints
+│   ├── services/         # Text-to-Speech (TtsService)
+│   ├── theme/            # Material 3 Light & Dark themes
+│   └── utils/            # Responsive layout helpers
+├── domain/
+│   ├── entities/         # OppositePair, LearningProgress, QuizQuestion, ReminderSettings
+│   └── repositories/     # WordRepository & ProgressRepository interfaces
+├── data/
+│   ├── datasources/      # Curated seed catalog, SharedPreferences, OfflineHiveStore
+│   └── repositories/     # Concrete repository implementations
+└── presentation/
+    ├── controllers/      # OpporaController (ChangeNotifier)
+    ├── screens/          # Splash, Onboarding, Auth, Home, Search, Cards, Quiz, Games, Profile, Admin
+    └── widgets/          # Reusable cards, flashcards, motion widgets, TTS bar, highlights
+```
