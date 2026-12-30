@@ -9,6 +9,7 @@ import '../widgets/category_chip_bar.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/oppora_scope.dart';
 import '../widgets/word_pair_card.dart';
+import 'learning_history_screen.dart';
 import 'word_detail_screen.dart';
 
 class SavedScreen extends StatelessWidget {
@@ -47,6 +48,16 @@ class SavedScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    IconButton.filledTonal(
+                      tooltip: 'Learning history',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LearningHistoryScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.history_rounded),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
                     IconButton.filledTonal(
                       tooltip: 'Settings',
                       onPressed: () => _showSettingsSheet(context),
