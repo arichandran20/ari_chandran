@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oppora/app.dart';
 import 'package:oppora/data/repositories/word_repository_impl.dart';
 import 'package:oppora/domain/entities/learning_progress.dart';
+import 'package:oppora/domain/entities/opposite_pair.dart';
 import 'package:oppora/domain/entities/quiz_question.dart';
 import 'package:oppora/domain/repositories/progress_repository.dart';
 import 'package:oppora/presentation/controllers/oppora_controller.dart';
@@ -121,6 +122,29 @@ void main() {
         expect(q.prompt, contains('_____'));
         expect(q.options, contains(q.correctAnswer));
       }
+    });
+
+    test('learning levels unlock progressively through practice', () async {
+      final controller = OpporaController(
+        wordRepository: WordRepositoryImpl(),
+        progressRepository: _InMemoryProgressRepository(),
+      );
+      await controller.init();
+
+      expect(controller.isLevelUnlocked(WordDifficulty.beginner), isTrue);
+      expect(controller.isLevelUnlocked(WordDifficulty.intermediate), isFalse);
+      expect(controller.isLevelUnlocked(WordDifficulty.advanced), isFalse);
+
+      for (final pair in controller.allPairs.take(5)) {
+        await controller.setMastered(pair.id, true);
+      }
+      expect(controller.isLevelUnlocked(WordDifficulty.intermediate), isTrue);
+      expect(controller.isLevelUnlocked(WordDifficulty.advanced), isFalse);
+
+      for (final pair in controller.allPairs.skip(5).take(5)) {
+        await controller.setMastered(pair.id, true);
+      }
+      expect(controller.isLevelUnlocked(WordDifficulty.advanced), isTrue);
     });
   });
 

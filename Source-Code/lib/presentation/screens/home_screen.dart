@@ -205,7 +205,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                // 6. Learning Categories
+                // 6. Learning Levels (Beginner → Intermediate → Advanced)
+                SectionHeader(
+                  title: 'Learning Levels',
+                  subtitle: 'Unlock higher levels through daily practice',
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final level in WordDifficulty.values) ...[
+                  _LearningLevelCard(
+                    level: level,
+                    isUnlocked: controller.isLevelUnlocked(level),
+                    totalPairs: controller.pairsForDifficulty(level).length,
+                    masteredPairs: controller.masteredCountForDifficulty(level),
+                    unlockProgress: controller.levelUnlockProgress(level),
+                    requirementText: controller.levelUnlockRequirement(level),
+                    onTap: () {
+                      if (controller.isLevelUnlocked(level)) {
+                        controller.openDifficultyInExplore(level);
+                      } else {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '${level.label} is locked: ${controller.levelUnlockRequirement(level)}',
+                              ),
+                              action: SnackBarAction(
+                                label: 'Practice',
+                                onPressed: () => controller.setTabIndex(3),
+                              ),
+                            ),
+                          );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+
+                // 7. Learning Categories
                 SectionHeader(
                   title: 'Learning Categories',
                   subtitle: '${categories.length} topics • ${controller.allPairs.length} opposite pairs',
@@ -733,6 +771,151 @@ class _MiniProgressStat extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _LearningLevelCard extends StatelessWidget {
+  const _LearningLevelCard({
+    required this.level,
+    required this.isUnlocked,
+    required this.totalPairs,
+    required this.masteredPairs,
+    required this.unlockProgress,
+    required this.requirementText,
+    required this.onTap,
+  });
+
+  final WordDifficulty level;
+  final bool isUnlocked;
+  final int totalPairs;
+  final int masteredPairs;
+  final double unlockProgress;
+  final String requirementText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final (IconData icon, Color tint) = switch (level) {
+      WordDifficulty.beginner => (
+          Icons.eco_outlined,
+          AppTheme.successColor,
+        ),
+      WordDifficulty.intermediate => (
+          Icons.trending_up_rounded,
+          AppTheme.oppositeAccent,
+        ),
+      WordDifficulty.advanced => (
+          Icons.workspace_premium_rounded,
+          const Color(0xFF6D28D9),
+        ),
+    };
+
+    final displayColor = isUnlocked ? tint : colors.onSurfaceVariant;
+    final barValue = isUnlocked
+        ? (totalPairs == 0 ? 0.0 : masteredPairs / totalPairs)
+        : unlockProgress;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        side: BorderSide(
+          color: isUnlocked
+              ? tint.withValues(alpha: 0.32)
+              : colors.outlineVariant.withValues(alpha: 0.55),
+          width: isUnlocked ? 1.3 : 1.0,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: displayColor.withValues(alpha: isUnlocked ? 0.14 : 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isUnlocked ? icon : Icons.lock_outline_rounded,
+                  color: displayColor,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          level.label,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: isUnlocked
+                                ? colors.onSurface
+                                : colors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: displayColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            isUnlocked ? '$totalPairs pairs' : 'Locked',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: displayColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      isUnlocked
+                          ? '$masteredPairs of $totalPairs mastered'
+                          : requirementText,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: barValue,
+                        minHeight: 5,
+                        color: isUnlocked ? tint : colors.outline,
+                        backgroundColor: colors.surfaceContainerHighest,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Icon(
+                isUnlocked
+                    ? Icons.chevron_right_rounded
+                    : Icons.lock_clock_outlined,
+                color: displayColor,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

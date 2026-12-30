@@ -78,6 +78,69 @@ class OpporaController extends ChangeNotifier {
       .where((pair) => _progress.masteredIds.contains(pair.id))
       .length;
 
+  // ── Learning Levels (Beginner → Intermediate → Advanced) ─────────────────
+  static const int intermediateRequiredMastered = 5;
+  static const int intermediateRequiredQuizzes = 1;
+  static const int advancedRequiredMastered = 10;
+  static const int advancedRequiredQuizzes = 2;
+
+  List<OppositePair> pairsForDifficulty(WordDifficulty difficulty) =>
+      _wordRepository.searchPairs(difficulty: difficulty);
+
+  int masteredCountForDifficulty(WordDifficulty difficulty) =>
+      pairsForDifficulty(difficulty)
+          .where((pair) => _progress.masteredIds.contains(pair.id))
+          .length;
+
+  bool isLevelUnlocked(WordDifficulty difficulty) {
+    final masteredTotal = _progress.masteredIds.length;
+    final quizzesDone = _progress.quizHistory.length;
+    return switch (difficulty) {
+      WordDifficulty.beginner => true,
+      WordDifficulty.intermediate =>
+        masteredTotal >= intermediateRequiredMastered ||
+            quizzesDone >= intermediateRequiredQuizzes,
+      WordDifficulty.advanced =>
+        masteredTotal >= advancedRequiredMastered ||
+            quizzesDone >= advancedRequiredQuizzes,
+    };
+  }
+
+  double levelUnlockProgress(WordDifficulty difficulty) {
+    if (isLevelUnlocked(difficulty)) return 1.0;
+    final masteredTotal = _progress.masteredIds.length;
+    final quizzesDone = _progress.quizHistory.length;
+    return switch (difficulty) {
+      WordDifficulty.beginner => 1.0,
+      WordDifficulty.intermediate => max(
+          masteredTotal / intermediateRequiredMastered,
+          quizzesDone / intermediateRequiredQuizzes,
+        ).clamp(0.0, 1.0),
+      WordDifficulty.advanced => max(
+          masteredTotal / advancedRequiredMastered,
+          quizzesDone / advancedRequiredQuizzes,
+        ).clamp(0.0, 1.0),
+    };
+  }
+
+  String levelUnlockRequirement(WordDifficulty difficulty) {
+    return switch (difficulty) {
+      WordDifficulty.beginner => 'Unlocked for everyone',
+      WordDifficulty.intermediate =>
+        'Master $intermediateRequiredMastered pairs or finish $intermediateRequiredQuizzes quiz',
+      WordDifficulty.advanced =>
+        'Master $advancedRequiredMastered pairs or finish $advancedRequiredQuizzes quizzes',
+    };
+  }
+
+  void openDifficultyInExplore(WordDifficulty difficulty) {
+    _selectedDifficulty = difficulty;
+    _selectedCategory = null;
+    _searchQuery = '';
+    _selectedTabIndex = 1;
+    notifyListeners();
+  }
+
   int get dailyGoal => AppConstants.defaultDailyGoal;
 
   int get todayStudiedCount {
