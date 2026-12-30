@@ -1,49 +1,75 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
-import 'theme/app_theme.dart';
+import 'core/constants/app_constants.dart';
+import 'core/theme/app_theme.dart';
+import 'data/repositories/progress_repository_impl.dart';
+import 'data/repositories/word_repository_impl.dart';
+import 'domain/repositories/progress_repository.dart';
+import 'domain/repositories/word_repository.dart';
+import 'presentation/controllers/oppora_controller.dart';
+import 'presentation/screens/home_shell_screen.dart';
+import 'presentation/widgets/oppora_scope.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class OpporaApp extends StatefulWidget {
+  const OpporaApp({
+    super.key,
+    this.wordRepository,
+    this.progressRepository,
+    this.controller,
+  });
+
+  final WordRepository? wordRepository;
+  final ProgressRepository? progressRepository;
+  final OpporaController? controller;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<OpporaApp> createState() => _OpporaAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+class _OpporaAppState extends State<OpporaApp> {
+  late final OpporaController _controller;
+  late final bool _ownsController;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.controller != null) {
+      _controller = widget.controller!;
+      _ownsController = false;
+    } else {
+      _controller = OpporaController(
+        wordRepository: widget.wordRepository ?? WordRepositoryImpl(),
+        progressRepository: widget.progressRepository ?? ProgressRepositoryImpl(),
+      );
+      _ownsController = true;
+    }
+    _controller.init();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsController) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
-
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+    return OpporaScope(
+      controller: _controller,
+      child: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) {
+          return MaterialApp(
+            title: AppConstants.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: _controller.themeMode,
+            home: const HomeShellScreen(),
+          );
+        },
       ),
     );
   }

@@ -1,13 +1,144 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:oppora/app.dart';
+import 'package:oppora/data/repositories/word_repository_impl.dart';
+import 'package:oppora/domain/entities/learning_progress.dart';
+import 'package:oppora/domain/entities/quiz_question.dart';
+import 'package:oppora/domain/repositories/progress_repository.dart';
+import 'package:oppora/presentation/controllers/oppora_controller.dart';
+
+class _InMemoryProgressRepository implements ProgressRepository {
+  LearningProgress _progress = const LearningProgress();
+  ThemeMode _themeMode = ThemeMode.light;
+
+  @override
+  Future<void> clearAll() async {
+    _progress = const LearningProgress();
+  }
+
+  @override
+  Future<LearningProgress> loadProgress() async => _progress;
+
+  @override
+  Future<ThemeMode> loadThemeMode() async => _themeMode;
+
+  @override
+  Future<void> saveProgress(LearningProgress progress) async {
+    _progress = progress;
+  }
+
+  @override
+  Future<void> saveThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+  }
+}
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  group('WordRepositoryImpl & OpporaController', () {
+    test('seed catalog contains 60 opposite pairs across 6 categories', () {
+      final repo = WordRepositoryImpl();
+      expect(repo.getAllPairs().length, 60);
+      expect(repo.getCategories().length, 6);
+    });
+
+    test('search filters by word, opposite, category, and difficulty', () {
+      final repo = WordRepositoryImpl();
+      expect(
+        repo.searchPairs(query: 'borrow').map((p) => p.opposite),
+        contains('Lend'),
+      );
+      expect(
+        repo.searchPairs(category: 'Academic').length,
+        10,
+      );
+      expect(
+        repo.searchPairs(query: 'zzzz_no_match'),
+        isEmpty,
+      );
+    });
+
+    test('controller saves, masters, and generates valid quizzes', () async {
+      final controller = OpporaController(
+        wordRepository: WordRepositoryImpl(),
+        progressRepository: _InMemoryProgressRepository(),
+      );
+      await controller.init();
+
+      final pair = controller.allPairs.first;
+      await controller.toggleSaved(pair.id);
+      expect(controller.isSaved(pair.id), isTrue);
+
+      await controller.setMastered(pair.id, true);
+      expect(controller.isMastered(pair.id), isTrue);
+      expect(controller.todayStudiedCount, greaterThanOrEqualTo(1));
+
+      final matchQuiz = controller.generateQuiz(
+        mode: QuizMode.matchOpposite,
+        questionCount: 5,
+      );
+      expect(matchQuiz.length, 5);
+      for (final q in matchQuiz) {
+        expect(q.options, contains(q.correctAnswer));
+        expect(q.options.length, 4);
+      }
+
+      final contextQuiz = controller.generateQuiz(
+        mode: QuizMode.contextFill,
+        questionCount: 5,
+      );
+      expect(contextQuiz.length, 5);
+      for (final q in contextQuiz) {
+        expect(q.prompt, contains('_____'));
+        expect(q.options, contains(q.correctAnswer));
+      }
+    });
+  });
+
+  group('OPPORA Widget Tests', () {
+    testWidgets('renders home shell and navigates across tabs', (tester) async {
+      final repo = _InMemoryProgressRepository();
+      await tester.pumpWidget(OpporaApp(progressRepository: repo));
+      await tester.pumpAndSettle();
+
+      expect(find.text('OPPORA'), findsOneWidget);
+      expect(find.text('WORD PAIR OF THE DAY'), findsOneWidget);
+
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('Search Opposites'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'ancient');
+      await tester.pumpAndSettle();
+      expect(find.text('Ancient'), findsOneWidget);
+      expect(find.text('Modern'), findsOneWidget);
+
+      await tester.tap(find.text('Cards'));
+      await tester.pumpAndSettle();
+      expect(find.text('Flashcards'), findsOneWidget);
+      expect(find.text('Tap card to reveal opposite'), findsOneWidget);
+
+      await tester.tap(find.text('Quiz'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quiz Practice'), findsOneWidget);
+      expect(find.text('Start Quiz'), findsOneWidget);
+
+      await tester.tap(find.text('Saved'));
+      await tester.pumpAndSettle();
+      expect(find.text('Library'), findsOneWidget);
+    });
+
+    testWidgets('completes a quiz flow and shows results', (tester) async {
+      final repo = _InMemoryProgressRepository();
+      await tester.pumpWidget(OpporaApp(progressRepository: repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Quiz'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Start Quiz'));
+      await tester.pumpAndSettle();
+      expect(find.text('1/5'), findsOneWidget);
+    });
   });
 }

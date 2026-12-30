@@ -1,0 +1,396 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../domain/entities/learning_progress.dart';
+import '../../domain/entities/opposite_pair.dart';
+import '../../domain/entities/quiz_question.dart';
+import '../../domain/repositories/progress_repository.dart';
+import '../../domain/repositories/word_repository.dart';
+
+class OpporaController extends ChangeNotifier {
+  OpporaController({
+    required this._wordRepository,
+    required this._progressRepository,
+  });
+
+  final WordRepository _wordRepository;
+  final ProgressRepository _progressRepository;
+  final Random _random = Random();
+
+  LearningProgress _progress = const LearningProgress();
+  ThemeMode _themeMode = ThemeMode.system;
+  bool _isInitialized = false;
+
+  // Navigation tab index
+  int _selectedTabIndex = 0;
+
+  // Search / Explore filters
+  String _searchQuery = '';
+  String? _selectedCategory;
+  WordDifficulty? _selectedDifficulty;
+
+  // Getters
+  bool get isInitialized => _isInitialized;
+  LearningProgress get progress => _progress;
+  ThemeMode get themeMode => _themeMode;
+  int get selectedTabIndex => _selectedTabIndex;
+
+  String get searchQuery => _searchQuery;
+  String? get selectedCategory => _selectedCategory;
+  WordDifficulty? get selectedDifficulty => _selectedDifficulty;
+
+  List<OppositePair> get allPairs => _wordRepository.getAllPairs();
+  List<String> get categories => _wordRepository.getCategories();
+
+  OppositePair get dailyPair => _wordRepository.getDailyPair(DateTime.now());
+
+  List<OppositePair> get filteredPairs => _wordRepository.searchPairs(
+        query: _searchQuery,
+        category: _selectedCategory,
+        difficulty: _selectedDifficulty,
+      );
+
+  List<OppositePair> get savedPairs => allPairs
+      .where((pair) => _progress.savedIds.contains(pair.id))
+      .toList();
+
+  List<OppositePair> get masteredPairs => allPairs
+      .where((pair) => _progress.masteredIds.contains(pair.id))
+      .toList();
+
+  List<OppositePair> get recentPairs {
+    final result = <OppositePair>[];
+    for (final id in _progress.recentIds) {
+      final pair = _wordRepository.getPairById(id);
+      if (pair != null) result.add(pair);
+    }
+    return result;
+  }
+
+  List<OppositePair> pairsForCategory(String category) =>
+      _wordRepository.searchPairs(category: category);
+
+  int masteredCountForCategory(String category) => pairsForCategory(category)
+      .where((pair) => _progress.masteredIds.contains(pair.id))
+      .length;
+
+  int get dailyGoal => AppConstants.defaultDailyGoal;
+
+  int get todayStudiedCount {
+    if (_progress.lastStudyDateIso == _todayIso()) {
+      return _progress.dailyStudiedCount;
+    }
+    return 0;
+  }
+
+  double get dailyGoalProgress =>
+      (todayStudiedCount / dailyGoal).clamp(0.0, 1.0);
+
+  double get overallMasteryRatio =>
+      allPairs.isEmpty ? 0 : _progress.masteredIds.length / allPairs.length;
+
+  int get averageQuizPercentage {
+    final history = _progress.quizHistory;
+    if (history.isEmpty) return 0;
+    final sum = history.fold<int>(0, (acc, item) => acc + item.percentage);
+    return (sum / history.length).round();
+  }
+
+  bool isSaved(String pairId) => _progress.savedIds.contains(pairId);
+  bool isMastered(String pairId) => _progress.masteredIds.contains(pairId);
+
+  Future<void> init() async {
+    if (_isInitialized) return;
+    final loadedProgress = await _progressRepository.loadProgress();
+    final loadedTheme = await _progressRepository.loadThemeMode();
+    _progress = loadedProgress;
+    _themeMode = loadedTheme;
+    _isInitialized = true;
+    notifyListeners();
+  }
+
+  void setTabIndex(int index) {
+    if (_selectedTabIndex == index) return;
+    _selectedTabIndex = index;
+    notifyListeners();
+  }
+
+  void openCategoryInExplore(String category) {
+    _selectedCategory = category;
+    _selectedDifficulty = null;
+    _searchQuery = '';
+    _selectedTabIndex = 1;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    if (_searchQuery == query) return;
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void setSelectedCategory(String? category) {
+    if (_selectedCategory == category) return;
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void setSelectedDifficulty(WordDifficulty? difficulty) {
+    if (_selectedDifficulty == difficulty) return;
+    _selectedDifficulty = difficulty;
+    notifyListeners();
+  }
+
+  void clearExploreFilters() {
+    _searchQuery = '';
+    _selectedCategory = null;
+    _selectedDifficulty = null;
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    await _progressRepository.saveThemeMode(mode);
+  }
+
+  Future<void> toggleSaved(String pairId) async {
+    final nextSaved = Set<String>.from(_progress.savedIds);
+    if (!nextSaved.add(pairId)) {
+      nextSaved.remove(pairId);
+    }
+    _progress = _progress.copyWith(savedIds: nextSaved);
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
+  Future<void> setMastered(String pairId, bool mastered) async {
+    final nextMastered = Set<String>.from(_progress.masteredIds);
+    if (mastered) {
+      nextMastered.add(pairId);
+    } else {
+      nextMastered.remove(pairId);
+    }
+    _progress = _touchStudyActivity(
+      _progress.copyWith(masteredIds: nextMastered),
+      pairId: pairId,
+      incrementDaily: mastered,
+    );
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
+  Future<void> toggleMastered(String pairId) async {
+    await setMastered(pairId, !isMastered(pairId));
+  }
+
+  Future<void> markStudied(String pairId) async {
+    final alreadyCountedToday =
+        _progress.studiedIds.contains(pairId) &&
+            _progress.lastStudyDateIso == _todayIso();
+    _progress = _touchStudyActivity(
+      _progress,
+      pairId: pairId,
+      incrementDaily: !alreadyCountedToday,
+    );
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
+  Future<void> recordQuizResult(QuizResult result) async {
+    final updatedHistory = [result, ..._progress.quizHistory];
+    if (updatedHistory.length > 30) {
+      updatedHistory.removeRange(30, updatedHistory.length);
+    }
+    _progress = _touchStudyActivity(
+      _progress.copyWith(quizHistory: updatedHistory),
+      incrementDaily: true,
+    );
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+  }
+
+  Future<void> resetProgress() async {
+    _progress = const LearningProgress();
+    notifyListeners();
+    await _progressRepository.clearAll();
+  }
+
+  List<OppositePair> buildFlashcardDeck({
+    String? category,
+    bool savedOnly = false,
+    bool needsPracticeOnly = false,
+    bool shuffle = false,
+  }) {
+    var deck = allPairs.where((pair) {
+      if (category != null && pair.category != category) return false;
+      if (savedOnly && !_progress.savedIds.contains(pair.id)) return false;
+      if (needsPracticeOnly && _progress.masteredIds.contains(pair.id)) {
+        return false;
+      }
+      return true;
+    }).toList();
+
+    if (shuffle && deck.length > 1) {
+      deck = List<OppositePair>.from(deck)..shuffle(_random);
+    }
+    return deck;
+  }
+
+  List<QuizQuestion> generateQuiz({
+    required QuizMode mode,
+    String? category,
+    WordDifficulty? difficulty,
+    int questionCount = AppConstants.defaultQuizLength,
+  }) {
+    var pool = _wordRepository.searchPairs(
+      category: category,
+      difficulty: difficulty,
+    );
+    if (pool.length < 4) {
+      pool = List<OppositePair>.from(allPairs);
+    } else {
+      pool = List<OppositePair>.from(pool);
+    }
+    pool.shuffle(_random);
+
+    final selected = pool.take(min(questionCount, pool.length)).toList();
+    final distractorSource = allPairs;
+
+    return selected.map((pair) {
+      if (mode == QuizMode.contextFill) {
+        final correct = pair.contextAnswer;
+        final distractors = <String>[pair.contextDistractor];
+        final otherWords = distractorSource
+            .where((p) => p.id != pair.id)
+            .expand((p) => [p.word, p.opposite])
+            .where(
+              (w) =>
+                  w.toLowerCase() != correct.toLowerCase() &&
+                  !distractors.any((d) => d.toLowerCase() == w.toLowerCase()),
+            )
+            .toSet()
+            .toList()
+          ..shuffle(_random);
+
+        distractors.addAll(otherWords.take(2));
+        final options = [correct, ...distractors]..shuffle(_random);
+
+        return QuizQuestion(
+          pair: pair,
+          mode: mode,
+          prompt: pair.contextSentence,
+          options: options,
+          correctAnswer: correct,
+          explanation:
+              '"${pair.word}" (${pair.wordDefinition.toLowerCase().replaceAll('.', '')}) is the opposite of "${pair.opposite}". ${pair.usageTip}',
+        );
+      }
+
+      final askForOpposite = _random.nextBool();
+      final cueWord = askForOpposite ? pair.word : pair.opposite;
+      final correct = askForOpposite ? pair.opposite : pair.word;
+
+      final sameCategoryPool = distractorSource
+          .where((p) => p.id != pair.id && p.category == pair.category)
+          .expand((p) => [p.word, p.opposite])
+          .where((w) => w.toLowerCase() != correct.toLowerCase())
+          .toSet()
+          .toList()
+        ..shuffle(_random);
+
+      final otherPool = distractorSource
+          .where((p) => p.id != pair.id && p.category != pair.category)
+          .expand((p) => [p.word, p.opposite])
+          .where(
+            (w) =>
+                w.toLowerCase() != correct.toLowerCase() &&
+                !sameCategoryPool.any((s) => s.toLowerCase() == w.toLowerCase()),
+          )
+          .toSet()
+          .toList()
+        ..shuffle(_random);
+
+      final distractors = <String>[
+        ...sameCategoryPool.take(2),
+        ...otherPool,
+      ].take(3).toList();
+
+      final options = [correct, ...distractors]..shuffle(_random);
+
+      return QuizQuestion(
+        pair: pair,
+        mode: mode,
+        prompt: cueWord,
+        options: options,
+        correctAnswer: correct,
+        askForOpposite: askForOpposite,
+        explanation:
+            '"${pair.word}" ↔ "${pair.opposite}". Example: ${askForOpposite ? pair.oppositeExample : pair.wordExample}',
+      );
+    }).toList();
+  }
+
+  LearningProgress _touchStudyActivity(
+    LearningProgress base, {
+    String? pairId,
+    bool incrementDaily = false,
+  }) {
+    final today = _todayIso();
+    final previousDate = base.lastStudyDateIso;
+    var streak = base.streakDays;
+    var dailyCount = base.dailyStudiedCount;
+
+    if (previousDate != today) {
+      if (previousDate != null && _isYesterday(previousDate)) {
+        streak = max(1, streak + 1);
+      } else {
+        streak = 1;
+      }
+      dailyCount = incrementDaily ? 1 : 0;
+    } else if (incrementDaily) {
+      dailyCount += 1;
+      if (streak == 0) streak = 1;
+    }
+
+    final nextStudied = Set<String>.from(base.studiedIds);
+    final nextRecent = List<String>.from(base.recentIds);
+    if (pairId != null) {
+      nextStudied.add(pairId);
+      nextRecent.remove(pairId);
+      nextRecent.insert(0, pairId);
+      if (nextRecent.length > 10) {
+        nextRecent.removeRange(10, nextRecent.length);
+      }
+    }
+
+    return base.copyWith(
+      studiedIds: nextStudied,
+      recentIds: nextRecent,
+      streakDays: streak,
+      lastStudyDateIso: today,
+      dailyStudiedCount: dailyCount,
+    );
+  }
+
+  static String _todayIso() {
+    final now = DateTime.now();
+    return '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+  }
+
+  static bool _isYesterday(String isoDate) {
+    final parts = isoDate.split('-');
+    if (parts.length != 3) return false;
+    final parsed = DateTime.tryParse(isoDate);
+    if (parsed == null) return false;
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final targetStart = DateTime(parsed.year, parsed.month, parsed.day);
+    return todayStart.difference(targetStart).inDays == 1;
+  }
+}

@@ -1,0 +1,353 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/constants/app_spacing.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/responsive.dart';
+import '../../domain/entities/opposite_pair.dart';
+import '../widgets/empty_state_view.dart';
+import '../widgets/oppora_scope.dart';
+import '../widgets/word_pair_card.dart';
+import 'word_detail_screen.dart';
+
+class SavedScreen extends StatelessWidget {
+  const SavedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = OpporaScope.of(context);
+    final theme = Theme.of(context);
+    final savedPairs = controller.savedPairs;
+    final masteredPairs = controller.masteredPairs;
+    final quizHistory = controller.progress.quizHistory;
+
+    return DefaultTabController(
+      length: 3,
+      child: SafeArea(
+        child: Padding(
+          padding: Responsive.pagePadding(context),
+          child: ResponsiveContainer(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Library', style: theme.textTheme.headlineMedium),
+                          Text(
+                            'Revisit saved items and track your progress',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton.filledTonal(
+                      tooltip: 'Settings',
+                      onPressed: () => _showSettingsSheet(context),
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TabBar(
+                  tabs: [
+                    Tab(text: 'Saved (${savedPairs.length})'),
+                    Tab(text: 'Mastered (${masteredPairs.length})'),
+                    Tab(text: 'Quizzes (${quizHistory.length})'),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      // Saved tab
+                      savedPairs.isEmpty
+                          ? EmptyStateView(
+                              icon: Icons.bookmark_border_rounded,
+                              title: 'No saved word pairs yet',
+                              message:
+                                  'Tap the bookmark icon on any opposite pair to save it for quick revision.',
+                              actionLabel: 'Browse words',
+                              onAction: () => controller.setTabIndex(1),
+                            )
+                          : _PairListView(
+                              pairs: savedPairs,
+                              onTapPair: (pair) =>
+                                  _openDetail(context, pair, savedPairs),
+                            ),
+
+                      // Mastered tab
+                      masteredPairs.isEmpty
+                          ? EmptyStateView(
+                              icon: Icons.verified_outlined,
+                              title: 'Start mastering opposites',
+                              message:
+                                  'Mark pairs as mastered from Flashcards or Word Detail pages to build your confidence log.',
+                              actionLabel: 'Open flashcards',
+                              onAction: () => controller.setTabIndex(2),
+                            )
+                          : _PairListView(
+                              pairs: masteredPairs,
+                              onTapPair: (pair) =>
+                                  _openDetail(context, pair, masteredPairs),
+                            ),
+
+                      // Quiz history tab
+                      quizHistory.isEmpty
+                          ? EmptyStateView(
+                              icon: Icons.quiz_outlined,
+                              title: 'No quiz results yet',
+                              message:
+                                  'Complete a quick quiz to see your accuracy and track improvement over time.',
+                              actionLabel: 'Take a quiz',
+                              onAction: () => controller.setTabIndex(3),
+                            )
+                          : ListView.separated(
+                              itemCount: quizHistory.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: AppSpacing.sm),
+                              itemBuilder: (context, index) {
+                                final item = quizHistory[index];
+                                final color = item.percentage >= 80
+                                    ? AppTheme.successColor
+                                    : item.percentage >= 60
+                                        ? AppTheme.oppositeAccent
+                                        : AppTheme.highlightAccent;
+                                return Card(
+                                  child: ListTile(
+                                    leading: CircleAvatar(
+                                      backgroundColor:
+                                          color.withValues(alpha: 0.14),
+                                      child: Text(
+                                        '${item.percentage}%',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: color,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    title: Text(
+                                      item.mode.title,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      '${item.category ?? 'All categories'} • ${_formatDate(item.completedAt)}',
+                                    ),
+                                    trailing: Text(
+                                      '${item.score}/${item.total}',
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(
+                                        color: color,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openDetail(
+    BuildContext context,
+    OppositePair pair,
+    List<OppositePair> sequence,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WordDetailScreen(
+          initialPair: pair,
+          pairSequence: sequence,
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
+  void _showSettingsSheet(BuildContext context) {
+    final controller = OpporaScope.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return ListenableBuilder(
+          listenable: controller,
+          builder: (_, _) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xs,
+                AppSpacing.lg,
+                AppSpacing.xl,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Appearance',
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.brightness_auto_rounded),
+                        label: Text('System'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.light_mode_rounded),
+                        label: Text('Light'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.dark_mode_rounded),
+                        label: Text('Dark'),
+                      ),
+                    ],
+                    selected: {controller.themeMode},
+                    onSelectionChanged: (selection) {
+                      controller.setThemeMode(selection.first);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const Divider(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.delete_outline_rounded,
+                      color: Theme.of(sheetContext).colorScheme.error,
+                    ),
+                    title: Text(
+                      'Reset learning progress',
+                      style: TextStyle(
+                        color: Theme.of(sheetContext).colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Clears saved pairs, mastered status, streak, and quiz history.',
+                    ),
+                    onTap: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: sheetContext,
+                        builder: (dialogContext) => AlertDialog(
+                          title: const Text('Reset progress?'),
+                          content: const Text(
+                            'This will remove all saved words, mastered pairs, and quiz history.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(true),
+                              child: const Text('Reset'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true) {
+                        await controller.resetProgress();
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _PairListView extends StatelessWidget {
+  const _PairListView({required this.pairs, required this.onTapPair});
+
+  final List<OppositePair> pairs;
+  final ValueChanged<OppositePair> onTapPair;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = OpporaScope.of(context);
+    final columns = Responsive.gridColumns(context, max: 3);
+
+    if (columns == 1) {
+      return ListView.separated(
+        itemCount: pairs.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final pair = pairs[index];
+          return WordPairCard(
+            pair: pair,
+            isSaved: controller.isSaved(pair.id),
+            isMastered: controller.isMastered(pair.id),
+            onTap: () => onTapPair(pair),
+            onToggleSaved: () => controller.toggleSaved(pair.id),
+          );
+        },
+      );
+    }
+
+    return GridView.builder(
+      itemCount: pairs.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        crossAxisSpacing: AppSpacing.sm,
+        mainAxisSpacing: AppSpacing.sm,
+        mainAxisExtent: 176,
+      ),
+      itemBuilder: (context, index) {
+        final pair = pairs[index];
+        return WordPairCard(
+          pair: pair,
+          isSaved: controller.isSaved(pair.id),
+          isMastered: controller.isMastered(pair.id),
+          onTap: () => onTapPair(pair),
+          onToggleSaved: () => controller.toggleSaved(pair.id),
+        );
+      },
+    );
+  }
+}
