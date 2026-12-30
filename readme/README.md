@@ -13,3 +13,23 @@ Learners often find it difficult to practise or apply opposite words without cle
 - Search and study opposite words instantly with definitions, phonetics, and real-life examples.
 - Practise through interactive flashcards, MCQ quizzes, fill-in-the-blanks, matching games, word scramble, true/false, and 60-second challenges.
 - Save favourites, track daily streaks and mastery levels, and revisit learning history anytime — online or offline.
+
+## Key Features
+
+- **Animated Splash Screen**: Purple-and-white gradient background, pulsing OPPORA emblem, floating opposite-word pills, and smooth shimmer loader.
+- **3-Slide Onboarding**: *Discover Opposite Words*, *Learn with Real-Life Examples*, and *Improve Vocabulary Through Quizzes* with animated page indicators.
+- **Modern Login & Sign Up**: Email/password validation, password strength meter, visibility toggle, Forgot Password sheet, and Google Sign-In UI.
+- **Home Dashboard**: Time-aware greeting, search bar, daily word spotlight, learning progress ring, streak tracker, daily challenge shortcuts, categories, and recently studied pairs.
+- **Smart Search**: Instant results showing opposites, definitions, and examples with live suggestions and persisted recent searches.
+- **Interactive 3D Flashcards**: Front/back flip animation with **Previous**, **Flip**, **Next**, **Shuffle**, **Got It**, and **Still Learning** controls.
+- **Practice & Games Suite**:
+  - **MCQ Quiz** (Match Opposite & Context Clues) with animated **donut progress chart** result screen.
+  - **Drag-and-Drop Matching Game** with combo scoring, sound effects, haptics, and 60s timer.
+  - **Fill-in-the-Blank** sentence exercise with progressive hints and validation.
+  - **Word Scramble** game with difficulty levels, timers, hints, XP, and coins.
+  - **True or False** rapid quiz with explanations after every answer.
+  - **60-Second Vocabulary Challenge** with countdown ring and full performance report.
+- **Daily Word & Calendar**: New opposite pair every day with TTS, daily challenge, and interactive 21-day archive calendar.
+- **Saved Words & Learning History**: Bookmark favourites with search, category filter, undo removal, revision mode, and full study/quiz timeline.
+- **Profile, Leaderboard & Badges**: Editable username/avatar, daily & weekly rankings podium, and milestone badges.
+- **Light & Dark Modes**: Unified Material 3 theming with persistent theme switcher.
