@@ -10,6 +10,7 @@ import '../widgets/word_pair_card.dart';
 import 'daily_word_screen.dart';
 import 'fill_blank_screen.dart';
 import 'matching_game_screen.dart';
+import 'speed_challenge_screen.dart';
 import 'true_false_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_scramble_screen.dart';
@@ -228,6 +229,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTrueFalse: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const TrueFalseScreen(),
+                    ),
+                  ),
+                  onSpeedChallenge: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SpeedChallengeScreen(),
                     ),
                   ),
                 ),
@@ -957,6 +963,7 @@ class _DailyChallengeCard extends StatelessWidget {
     required this.onFillBlank,
     required this.onWordScramble,
     required this.onTrueFalse,
+    required this.onSpeedChallenge,
   });
 
   final OppositePair pair;
@@ -966,6 +973,7 @@ class _DailyChallengeCard extends StatelessWidget {
   final VoidCallback onFillBlank;
   final VoidCallback onWordScramble;
   final VoidCallback onTrueFalse;
+  final VoidCallback onSpeedChallenge;
 
   @override
   Widget build(BuildContext context) {
@@ -1059,6 +1067,11 @@ class _DailyChallengeCard extends StatelessWidget {
                   onPressed: onTrueFalse,
                   icon: const Icon(Icons.fact_check_outlined, size: 18),
                   label: const Text('True / False'),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: onSpeedChallenge,
+                  icon: const Icon(Icons.timer_rounded, size: 18),
+                  label: const Text('60s Challenge'),
                 ),
               ],
             ),
