@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../domain/entities/learning_progress.dart';
+import '../../domain/entities/reminder_settings.dart';
 
 class LocalProgressDataSource {
   Future<LearningProgress> loadProgress() async {
@@ -74,6 +75,38 @@ class LocalProgressDataSource {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(AppConstants.onboardingCompletedKey, completed);
+    } catch (_) {
+      // Ignore write failures in environments without persistent storage.
+    }
+  }
+
+  Future<ReminderSettings> loadReminderSettings() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(AppConstants.reminderSettingsKey);
+      if (raw == null || raw.isEmpty) {
+        return const ReminderSettings();
+      }
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return ReminderSettings.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return ReminderSettings.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {
+      // Fall back to default reminder settings.
+    }
+    return const ReminderSettings();
+  }
+
+  Future<void> saveReminderSettings(ReminderSettings settings) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        AppConstants.reminderSettingsKey,
+        jsonEncode(settings.toJson()),
+      );
     } catch (_) {
       // Ignore write failures in environments without persistent storage.
     }

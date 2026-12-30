@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/learning_progress.dart';
+import '../../domain/entities/reminder_settings.dart';
 import '../../domain/repositories/progress_repository.dart';
 import '../datasources/local_progress_datasource.dart';
 
@@ -31,6 +32,14 @@ class ProgressRepositoryImpl implements ProgressRepository {
   @override
   Future<void> saveOnboardingCompleted(bool completed) =>
       _dataSource.saveOnboardingCompleted(completed);
+
+  @override
+  Future<ReminderSettings> loadReminderSettings() =>
+      _dataSource.loadReminderSettings();
+
+  @override
+  Future<void> saveReminderSettings(ReminderSettings settings) =>
+      _dataSource.saveReminderSettings(settings);
 
   @override
   Future<void> clearAll() => _dataSource.clearAll();

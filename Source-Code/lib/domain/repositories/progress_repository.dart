@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../entities/learning_progress.dart';
+import '../entities/reminder_settings.dart';
 
 abstract interface class ProgressRepository {
   Future<LearningProgress> loadProgress();
@@ -14,6 +15,10 @@ abstract interface class ProgressRepository {
   Future<bool> loadOnboardingCompleted();
 
   Future<void> saveOnboardingCompleted(bool completed);
+
+  Future<ReminderSettings> loadReminderSettings();
+
+  Future<void> saveReminderSettings(ReminderSettings settings);
 
   Future<void> clearAll();
 }

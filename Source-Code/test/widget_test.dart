@@ -6,6 +6,7 @@ import 'package:oppora/data/repositories/word_repository_impl.dart';
 import 'package:oppora/domain/entities/learning_progress.dart';
 import 'package:oppora/domain/entities/opposite_pair.dart';
 import 'package:oppora/domain/entities/quiz_question.dart';
+import 'package:oppora/domain/entities/reminder_settings.dart';
 import 'package:oppora/domain/repositories/progress_repository.dart';
 import 'package:oppora/presentation/controllers/oppora_controller.dart';
 
@@ -14,7 +15,16 @@ class _InMemoryProgressRepository implements ProgressRepository {
 
   LearningProgress _progress = const LearningProgress();
   ThemeMode _themeMode = ThemeMode.light;
+  ReminderSettings _reminderSettings = const ReminderSettings();
   bool onboardingCompleted;
+
+  @override
+  Future<ReminderSettings> loadReminderSettings() async => _reminderSettings;
+
+  @override
+  Future<void> saveReminderSettings(ReminderSettings settings) async {
+    _reminderSettings = settings;
+  }
 
   @override
   Future<void> clearAll() async {

@@ -10,6 +10,7 @@ import '../widgets/word_pair_card.dart';
 import 'daily_word_screen.dart';
 import 'fill_blank_screen.dart';
 import 'matching_game_screen.dart';
+import 'profile_screen.dart';
 import 'speed_challenge_screen.dart';
 import 'true_false_screen.dart';
 import 'word_detail_screen.dart';
@@ -153,6 +154,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? Icons.light_mode_rounded
                             : Icons.dark_mode_rounded,
                       ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    IconButton.filledTonal(
+                      tooltip: 'Profile',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ProfileScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.person_outline_rounded),
                     ),
                   ],
                 ),

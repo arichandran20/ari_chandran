@@ -6,6 +6,7 @@ import '../../core/constants/app_constants.dart';
 import '../../domain/entities/learning_progress.dart';
 import '../../domain/entities/opposite_pair.dart';
 import '../../domain/entities/quiz_question.dart';
+import '../../domain/entities/reminder_settings.dart';
 import '../../domain/repositories/progress_repository.dart';
 import '../../domain/repositories/word_repository.dart';
 
@@ -21,6 +22,7 @@ class OpporaController extends ChangeNotifier {
 
   LearningProgress _progress = const LearningProgress();
   ThemeMode _themeMode = ThemeMode.system;
+  ReminderSettings _reminderSettings = const ReminderSettings();
   bool _hasCompletedOnboarding = false;
   bool _isInitialized = false;
 
@@ -37,6 +39,7 @@ class OpporaController extends ChangeNotifier {
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   LearningProgress get progress => _progress;
   ThemeMode get themeMode => _themeMode;
+  ReminderSettings get reminderSettings => _reminderSettings;
   int get selectedTabIndex => _selectedTabIndex;
 
   String get searchQuery => _searchQuery;
@@ -171,11 +174,29 @@ class OpporaController extends ChangeNotifier {
     final loadedProgress = await _progressRepository.loadProgress();
     final loadedTheme = await _progressRepository.loadThemeMode();
     final onboardingDone = await _progressRepository.loadOnboardingCompleted();
+    final loadedReminder = await _progressRepository.loadReminderSettings();
     _progress = loadedProgress;
     _themeMode = loadedTheme;
     _hasCompletedOnboarding = onboardingDone;
+    _reminderSettings = loadedReminder;
     _isInitialized = true;
     notifyListeners();
+  }
+
+  Future<void> setReminderEnabled(bool enabled) async {
+    _reminderSettings = _reminderSettings.copyWith(enabled: enabled);
+    notifyListeners();
+    await _progressRepository.saveReminderSettings(_reminderSettings);
+  }
+
+  Future<void> setReminderTime(int hour, int minute) async {
+    _reminderSettings = _reminderSettings.copyWith(
+      hour: hour.clamp(0, 23),
+      minute: minute.clamp(0, 59),
+      enabled: true,
+    );
+    notifyListeners();
+    await _progressRepository.saveReminderSettings(_reminderSettings);
   }
 
   Future<void> completeOnboarding() async {

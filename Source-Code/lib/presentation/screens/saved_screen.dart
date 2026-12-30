@@ -204,12 +204,13 @@ class SavedScreen extends StatelessWidget {
     final controller = OpporaScope.of(context);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) {
         return ListenableBuilder(
           listenable: controller,
           builder: (_, _) {
-            return Padding(
+            return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 AppSpacing.xs,
@@ -249,6 +250,87 @@ class SavedScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: AppSpacing.lg),
+                  const Divider(),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Daily Vocabulary Reminder',
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: Icon(
+                      controller.reminderSettings.enabled
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_off_outlined,
+                      color: controller.reminderSettings.enabled
+                          ? const Color(0xFF6D28D9)
+                          : Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+                    ),
+                    title: const Text(
+                      'Enable daily reminder',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      controller.reminderSettings.enabled
+                          ? 'Scheduled every day at ${controller.reminderSettings.formattedTime}'
+                          : 'Get a friendly nudge to learn a new opposite pair',
+                    ),
+                    value: controller.reminderSettings.enabled,
+                    onChanged: (enabled) async {
+                      await controller.setReminderEnabled(enabled);
+                      if (sheetContext.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                enabled
+                                    ? 'Daily reminder set for ${controller.reminderSettings.formattedTime}'
+                                    : 'Daily reminders turned off',
+                              ),
+                            ),
+                          );
+                      }
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    enabled: controller.reminderSettings.enabled,
+                    leading: const Icon(Icons.schedule_rounded),
+                    title: const Text(
+                      'Reminder time',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(controller.reminderSettings.formattedTime),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final picked = await showTimePicker(
+                          context: sheetContext,
+                          initialTime: TimeOfDay(
+                            hour: controller.reminderSettings.hour,
+                            minute: controller.reminderSettings.minute,
+                          ),
+                        );
+                        if (picked == null) return;
+                        await controller.setReminderTime(
+                          picked.hour,
+                          picked.minute,
+                        );
+                        if (sheetContext.mounted) {
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Daily reminder updated to ${controller.reminderSettings.formattedTime}',
+                                ),
+                              ),
+                            );
+                        }
+                      },
+                      child: const Text('Change'),
+                    ),
+                  ),
                   const Divider(),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
