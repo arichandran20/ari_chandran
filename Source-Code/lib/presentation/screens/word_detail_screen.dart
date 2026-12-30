@@ -6,6 +6,7 @@ import '../../core/services/tts_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../domain/entities/opposite_pair.dart';
+import '../widgets/highlighted_opposite_text.dart';
 import '../widgets/oppora_scope.dart';
 
 class WordDetailScreen extends StatefulWidget {
@@ -235,7 +236,117 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                // Usage tip card
+                // 3 Easy Example Sentences with colour-highlighted opposites
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.format_quote_rounded,
+                              size: 20,
+                              color: colors.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Easy Example Sentences',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            _ColourLegendDot(
+                              label: _currentPair.word,
+                              color: const Color(0xFF6D28D9),
+                            ),
+                            _ColourLegendDot(
+                              label: _currentPair.opposite,
+                              color: AppTheme.oppositeAccent,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (int i = 0;
+                            i < _currentPair.easyExamples.length;
+                            i++) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            decoration: BoxDecoration(
+                              color: colors.surfaceContainerHighest
+                                  .withValues(alpha: 0.42),
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.radiusSm),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 22,
+                                  height: 22,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: colors.primary.withValues(alpha: 0.14),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colors.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: HighlightedOppositeText(
+                                    text: _currentPair.easyExamples[i],
+                                    word: _currentPair.word,
+                                    opposite: _currentPair.opposite,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Read sentence',
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () => _speak(
+                                    'ex_$i',
+                                    _currentPair.easyExamples[i],
+                                  ),
+                                  icon: Icon(
+                                    _speakingKey == 'ex_$i'
+                                        ? Icons.graphic_eq_rounded
+                                        : Icons.volume_up_outlined,
+                                    size: 18,
+                                    color: colors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (i < _currentPair.easyExamples.length - 1)
+                            const SizedBox(height: AppSpacing.xs),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Usage tip card (simple English explanation)
                 Card(
                   color: colors.tertiaryContainer.withValues(alpha: 0.45),
                   child: Padding(
@@ -261,15 +372,19 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Usage Tip',
+                                'Simple English Usage Guide',
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                _currentPair.usageTip,
-                                style: theme.textTheme.bodyMedium,
+                              HighlightedOppositeText(
+                                text: _currentPair.simpleUsageExplanation,
+                                word: _currentPair.word,
+                                opposite: _currentPair.opposite,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  height: 1.45,
+                                ),
                               ),
                             ],
                           ),
@@ -428,6 +543,38 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ColourLegendDot extends StatelessWidget {
+  const _ColourLegendDot({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, size: 8, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+        ],
       ),
     );
   }

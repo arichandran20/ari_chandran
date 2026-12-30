@@ -6,6 +6,7 @@ import '../../core/services/tts_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/repositories/word_repository_impl.dart';
+import '../widgets/highlighted_opposite_text.dart';
 import '../widgets/oppora_scope.dart';
 
 class DailyWordScreen extends StatefulWidget {
@@ -310,6 +311,7 @@ class _DailyWordScreenState extends State<DailyWordScreen> {
                   _MeaningExampleCard(
                     label: 'WORD',
                     term: pair.word,
+                    oppositeTerm: pair.opposite,
                     phonetic: pair.wordPhonetic,
                     meaning: pair.wordDefinition,
                     example: pair.wordExample,
@@ -320,6 +322,7 @@ class _DailyWordScreenState extends State<DailyWordScreen> {
                   _MeaningExampleCard(
                     label: 'OPPOSITE',
                     term: pair.opposite,
+                    oppositeTerm: pair.word,
                     phonetic: pair.oppositePhonetic,
                     meaning: pair.oppositeDefinition,
                     example: pair.oppositeExample,
@@ -573,6 +576,7 @@ class _MeaningExampleCard extends StatelessWidget {
   const _MeaningExampleCard({
     required this.label,
     required this.term,
+    required this.oppositeTerm,
     required this.phonetic,
     required this.meaning,
     required this.example,
@@ -582,6 +586,7 @@ class _MeaningExampleCard extends StatelessWidget {
 
   final String label;
   final String term;
+  final String oppositeTerm;
   final String phonetic;
   final String meaning;
   final String example;
@@ -624,8 +629,10 @@ class _MeaningExampleCard extends StatelessWidget {
             ),
             Text(meaning, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 6),
-            Text(
-              '“$example”',
+            HighlightedOppositeText(
+              text: '“$example”',
+              word: label == 'WORD' ? term : oppositeTerm,
+              opposite: label == 'WORD' ? oppositeTerm : term,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontStyle: FontStyle.italic,
                 color: theme.colorScheme.onSurfaceVariant,

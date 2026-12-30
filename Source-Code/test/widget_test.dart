@@ -52,6 +52,10 @@ void main() {
       final repo = WordRepositoryImpl();
       expect(repo.getAllPairs().length, 84);
       expect(repo.getCategories().length, 9);
+      for (final pair in repo.getAllPairs()) {
+        expect(pair.easyExamples.length, greaterThanOrEqualTo(3));
+        expect(pair.simpleUsageExplanation.trim(), isNotEmpty);
+      }
       expect(
         repo.getCategories(),
         containsAll([

@@ -50,6 +50,24 @@ class OppositePair {
   String get contextDistractor =>
       contextAnswer.toLowerCase() == word.toLowerCase() ? opposite : word;
 
+  /// Easy contrast sentence using both opposite words together.
+  String get contrastExample =>
+      'Think of "$word" as the opposite of "$opposite": '
+      'one is ${wordDefinition.toLowerCase().replaceAll('.', '')}, '
+      'while the other is ${oppositeDefinition.toLowerCase().replaceAll('.', '')}.';
+
+  /// At least three easy example sentences for every opposite-word pair.
+  List<String> get easyExamples => [
+        wordExample,
+        oppositeExample,
+        'Choose $word when it fits the moment, not $opposite, because they have opposite meanings.',
+      ];
+
+  /// Plain-English explanation of how to use the opposite pair.
+  String get simpleUsageExplanation =>
+      'Use "$word" when you mean ${wordDefinition.toLowerCase().replaceAll('.', '')}. '
+      'Use "$opposite" when you mean the exact opposite. $usageTip';
+
   bool matchesQuery(String rawQuery) {
     final query = rawQuery.trim().toLowerCase();
     if (query.isEmpty) return true;
