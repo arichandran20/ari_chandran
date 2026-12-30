@@ -11,5 +11,9 @@ abstract interface class ProgressRepository {
 
   Future<void> saveThemeMode(ThemeMode mode);
 
+  Future<bool> loadOnboardingCompleted();
+
+  Future<void> saveOnboardingCompleted(bool completed);
+
   Future<void> clearAll();
 }

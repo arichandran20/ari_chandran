@@ -25,5 +25,13 @@ class ProgressRepositoryImpl implements ProgressRepository {
       _dataSource.saveThemeMode(mode);
 
   @override
+  Future<bool> loadOnboardingCompleted() =>
+      _dataSource.loadOnboardingCompleted();
+
+  @override
+  Future<void> saveOnboardingCompleted(bool completed) =>
+      _dataSource.saveOnboardingCompleted(completed);
+
+  @override
   Future<void> clearAll() => _dataSource.clearAll();
 }

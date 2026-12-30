@@ -21,6 +21,7 @@ class OpporaController extends ChangeNotifier {
 
   LearningProgress _progress = const LearningProgress();
   ThemeMode _themeMode = ThemeMode.system;
+  bool _hasCompletedOnboarding = false;
   bool _isInitialized = false;
 
   // Navigation tab index
@@ -33,6 +34,7 @@ class OpporaController extends ChangeNotifier {
 
   // Getters
   bool get isInitialized => _isInitialized;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   LearningProgress get progress => _progress;
   ThemeMode get themeMode => _themeMode;
   int get selectedTabIndex => _selectedTabIndex;
@@ -105,10 +107,18 @@ class OpporaController extends ChangeNotifier {
     if (_isInitialized) return;
     final loadedProgress = await _progressRepository.loadProgress();
     final loadedTheme = await _progressRepository.loadThemeMode();
+    final onboardingDone = await _progressRepository.loadOnboardingCompleted();
     _progress = loadedProgress;
     _themeMode = loadedTheme;
+    _hasCompletedOnboarding = onboardingDone;
     _isInitialized = true;
     notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    _hasCompletedOnboarding = true;
+    notifyListeners();
+    await _progressRepository.saveOnboardingCompleted(true);
   }
 
   void setTabIndex(int index) {

@@ -5,6 +5,7 @@ abstract final class AppConstants {
   // Local storage keys
   static const String progressStorageKey = 'oppora_learning_progress_v1';
   static const String themeModeStorageKey = 'oppora_theme_mode_v1';
+  static const String onboardingCompletedKey = 'oppora_onboarding_completed_v1';
 
   // Learning defaults
   static const int defaultDailyGoal = 8;

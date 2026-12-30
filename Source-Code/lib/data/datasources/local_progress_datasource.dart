@@ -61,6 +61,24 @@ class LocalProgressDataSource {
     }
   }
 
+  Future<bool> loadOnboardingCompleted() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(AppConstants.onboardingCompletedKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> saveOnboardingCompleted(bool completed) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(AppConstants.onboardingCompletedKey, completed);
+    } catch (_) {
+      // Ignore write failures in environments without persistent storage.
+    }
+  }
+
   Future<void> clearAll() async {
     try {
       final prefs = await SharedPreferences.getInstance();

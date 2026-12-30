@@ -6,6 +6,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
 import '../widgets/oppora_scope.dart';
 import 'home_shell_screen.dart';
+import 'onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
@@ -176,10 +177,14 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
+    final destination = controller.hasCompletedOnboarding
+        ? const HomeShellScreen()
+        : const OnboardingScreen();
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 620),
-        pageBuilder: (_, _, _) => const HomeShellScreen(),
+        pageBuilder: (_, _, _) => destination,
         transitionsBuilder: (_, animation, _, child) {
           final curved = CurvedAnimation(
             parent: animation,

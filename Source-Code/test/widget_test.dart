@@ -9,12 +9,23 @@ import 'package:oppora/domain/repositories/progress_repository.dart';
 import 'package:oppora/presentation/controllers/oppora_controller.dart';
 
 class _InMemoryProgressRepository implements ProgressRepository {
+  _InMemoryProgressRepository({this.onboardingCompleted = false});
+
   LearningProgress _progress = const LearningProgress();
   ThemeMode _themeMode = ThemeMode.light;
+  bool onboardingCompleted;
 
   @override
   Future<void> clearAll() async {
     _progress = const LearningProgress();
+  }
+
+  @override
+  Future<bool> loadOnboardingCompleted() async => onboardingCompleted;
+
+  @override
+  Future<void> saveOnboardingCompleted(bool completed) async {
+    onboardingCompleted = completed;
   }
 
   @override
@@ -96,8 +107,8 @@ void main() {
   });
 
   group('OPPORA Widget Tests', () {
-    testWidgets('renders splash screen with logo and floating pairs', (tester) async {
-      final repo = _InMemoryProgressRepository();
+    testWidgets('renders splash screen and transitions to onboarding on first run', (tester) async {
+      final repo = _InMemoryProgressRepository(onboardingCompleted: false);
       await tester.pumpWidget(OpporaApp(progressRepository: repo));
       await tester.pump(const Duration(milliseconds: 800));
 
@@ -107,7 +118,21 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 2600));
       await tester.pumpAndSettle();
+      expect(find.text('Discover Opposite Words'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Learn with Real-Life Examples'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Improve Vocabulary Through Quizzes'), findsOneWidget);
+      expect(find.text('Get Started'), findsOneWidget);
+
+      await tester.tap(find.text('Get Started'));
+      await tester.pumpAndSettle();
       expect(find.text('WORD PAIR OF THE DAY'), findsOneWidget);
+      expect(repo.onboardingCompleted, isTrue);
     });
 
     testWidgets('renders home shell and navigates across tabs', (tester) async {
