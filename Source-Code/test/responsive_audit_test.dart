@@ -81,7 +81,7 @@ void main() {
       for (final tabLabel in ['Search', 'Cards', 'Quiz', 'Saved']) {
         await tester.tap(find.text(tabLabel));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        expect(tester.takeException(), isNull, reason: 'Tab: $tabLabel');
       }
 
       // Return to Home

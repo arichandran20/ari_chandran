@@ -144,7 +144,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               SegmentedButton<_DeckSource>(
                 segments: const [
                   ButtonSegment(value: _DeckSource.all, label: Text('All')),
@@ -169,7 +169,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   _rebuildDeck();
                 },
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               Expanded(
                 child: _deck.isEmpty
                     ? EmptyStateView(
@@ -359,7 +359,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                 ],
                               );
 
-                              if (deckConstraints.maxHeight < 390) {
+                              if (deckConstraints.maxHeight < 260) {
                                 return SingleChildScrollView(
                                   child: Column(
                                     crossAxisAlignment:
@@ -367,7 +367,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                     children: [
                                       progressHeader,
                                       const SizedBox(height: AppSpacing.sm),
-                                      SizedBox(height: 260, child: card),
+                                      SizedBox(height: 220, child: card),
                                       const SizedBox(height: AppSpacing.sm),
                                       controls,
                                     ],
@@ -379,9 +379,9 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   progressHeader,
-                                  const SizedBox(height: AppSpacing.md),
+                                  const SizedBox(height: AppSpacing.xs),
                                   Expanded(child: card),
-                                  const SizedBox(height: AppSpacing.md),
+                                  const SizedBox(height: AppSpacing.sm),
                                   controls,
                                 ],
                               );
