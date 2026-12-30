@@ -11,6 +11,7 @@ import 'daily_word_screen.dart';
 import 'fill_blank_screen.dart';
 import 'matching_game_screen.dart';
 import 'word_detail_screen.dart';
+import 'word_scramble_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -216,6 +217,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   onFillBlank: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const FillBlankScreen(),
+                    ),
+                  ),
+                  onWordScramble: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const WordScrambleScreen(),
                     ),
                   ),
                 ),
@@ -943,6 +949,7 @@ class _DailyChallengeCard extends StatelessWidget {
     required this.onPracticeCards,
     required this.onMatchGame,
     required this.onFillBlank,
+    required this.onWordScramble,
   });
 
   final OppositePair pair;
@@ -950,6 +957,7 @@ class _DailyChallengeCard extends StatelessWidget {
   final VoidCallback onPracticeCards;
   final VoidCallback onMatchGame;
   final VoidCallback onFillBlank;
+  final VoidCallback onWordScramble;
 
   @override
   Widget build(BuildContext context) {
@@ -1033,6 +1041,11 @@ class _DailyChallengeCard extends StatelessWidget {
                   onPressed: onFillBlank,
                   icon: const Icon(Icons.edit_note_rounded, size: 18),
                   label: const Text('Fill in the Blank'),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: onWordScramble,
+                  icon: const Icon(Icons.sort_by_alpha_rounded, size: 18),
+                  label: const Text('Word Scramble'),
                 ),
               ],
             ),
