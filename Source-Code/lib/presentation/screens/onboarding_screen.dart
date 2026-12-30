@@ -114,17 +114,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final colors = theme.colorScheme;
     final activeAccent = _pages[_currentPage].accentColor;
 
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFF3E8FF),
-              Color(0xFFFAF5FF),
-              Color(0xFFFFFFFF),
-            ],
+            colors: isDark
+                ? const [
+                    Color(0xFF1A1033),
+                    Color(0xFF121622),
+                    Color(0xFF0D1119),
+                  ]
+                : const [
+                    Color(0xFFF3E8FF),
+                    Color(0xFFFAF5FF),
+                    Color(0xFFFFFFFF),
+                  ],
           ),
         ),
         child: SafeArea(
@@ -164,7 +172,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.2,
-                            color: const Color(0xFF4C1D95),
+                            color: isDark
+                                ? const Color(0xFFD8B4FE)
+                                : const Color(0xFF4C1D95),
                           ),
                         ),
                         const Spacer(),

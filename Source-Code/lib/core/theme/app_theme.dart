@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_spacing.dart';
 
 abstract final class AppTheme {
-  static const Color seedColor = Color(0xFF3B4CCA);
+  static const Color seedColor = Color(0xFF6D28D9);
   static const Color oppositeAccent = Color(0xFF0E9F8E);
   static const Color highlightAccent = Color(0xFFE56B4E);
   static const Color successColor = Color(0xFF15803D);
@@ -21,19 +21,23 @@ abstract final class AppTheme {
       brightness: brightness,
     );
 
-    final baseText =
-        (isDark ? Typography.material2021().white : Typography.material2021().black)
-            .apply(
+    final baseText = (isDark
+            ? Typography.material2021().white
+            : Typography.material2021().black)
+        .apply(
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     );
+
+    final surfaceCard = isDark ? const Color(0xFF171D27) : Colors.white;
+    final surfaceChrome = isDark ? const Color(0xFF121721) : Colors.white;
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor:
-          isDark ? const Color(0xFF0F131A) : const Color(0xFFF6F7FB),
+          isDark ? const Color(0xFF0D1119) : const Color(0xFFF6F5FC),
       textTheme: baseText.copyWith(
         headlineLarge: baseText.headlineLarge?.copyWith(
           fontWeight: FontWeight.w800,
@@ -58,11 +62,16 @@ abstract final class AppTheme {
           letterSpacing: 0.1,
         ),
       ),
+      iconTheme: IconThemeData(
+        color: colorScheme.onSurface,
+        size: 22,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
         titleTextStyle: baseText.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
           color: colorScheme.onSurface,
@@ -71,17 +80,18 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: isDark ? const Color(0xFF171D27) : Colors.white,
+        color: surfaceCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           side: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: isDark ? 0.35 : 0.6),
+            color: colorScheme.outlineVariant
+                .withValues(alpha: isDark ? 0.35 : 0.6),
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? const Color(0xFF171D27) : Colors.white,
+        fillColor: surfaceCard,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm + 2,
@@ -133,15 +143,58 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            ),
+          ),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: colorScheme.primary,
+        unselectedLabelColor: colorScheme.onSurfaceVariant,
+        indicatorColor: colorScheme.primary,
+        dividerColor: colorScheme.outlineVariant.withValues(alpha: 0.4),
+        labelStyle: baseText.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: colorScheme.onSurfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.radiusXl),
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colorScheme.primary,
+        linearTrackColor: colorScheme.surfaceContainerHighest,
+        circularTrackColor: colorScheme.surfaceContainerHighest,
+      ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? const Color(0xFF141923) : Colors.white,
+        backgroundColor: surfaceChrome,
         indicatorColor: colorScheme.primaryContainer,
         elevation: 0,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         height: 68,
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: isDark ? const Color(0xFF141923) : Colors.white,
+        backgroundColor: surfaceChrome,
         indicatorColor: colorScheme.primaryContainer,
         selectedIconTheme: IconThemeData(color: colorScheme.onPrimaryContainer),
         unselectedIconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
