@@ -208,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // 6. Learning Categories
                 SectionHeader(
                   title: 'Learning Categories',
-                  subtitle: 'Explore curated opposite pairs by topic',
+                  subtitle: '${categories.length} topics • ${controller.allPairs.length} opposite pairs',
                   actionLabel: 'View all',
                   onAction: () {
                     controller.clearExploreFilters();
@@ -224,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisCount: columns == 1 ? 2 : columns,
                     crossAxisSpacing: AppSpacing.sm,
                     mainAxisSpacing: AppSpacing.sm,
-                    childAspectRatio: columns == 1 ? 1.5 : 1.85,
+                    childAspectRatio: columns == 1 ? 1.32 : 1.72,
                   ),
                   itemBuilder: (context, index) {
                     final category = categories[index];
@@ -235,10 +235,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     return Card(
                       clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                        side: BorderSide(
+                          color: tint.withValues(alpha: 0.24),
+                          width: 1.2,
+                        ),
+                      ),
                       child: InkWell(
                         onTap: () => controller.openCategoryInExplore(category),
-                        child: Padding(
+                        child: Container(
                           padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                tint.withValues(alpha: 0.09),
+                                tint.withValues(alpha: 0.02),
+                              ],
+                            ),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -246,23 +263,33 @@ class _HomeScreenState extends State<HomeScreen> {
                               Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(8),
+                                    padding: const EdgeInsets.all(9),
                                     decoration: BoxDecoration(
-                                      color: tint.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(10),
+                                      color: tint.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Icon(
                                       _categoryIcon(category),
                                       color: tint,
-                                      size: 18,
+                                      size: 20,
                                     ),
                                   ),
                                   const Spacer(),
-                                  Text(
-                                    '$mastered/$total',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: colors.onSurfaceVariant,
-                                      fontWeight: FontWeight.w700,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tint.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      '$total pairs',
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        color: tint,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -273,10 +300,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                   Text(
                                     category,
                                     style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '$mastered of $total mastered',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
                                   ),
                                   const SizedBox(height: 6),
                                   ClipRRect(
@@ -334,24 +368,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
   IconData _categoryIcon(String category) {
     return switch (category) {
-      'Everyday' => Icons.wb_sunny_outlined,
       'Emotions' => Icons.mood_rounded,
-      'Size & Space' => Icons.straighten_rounded,
-      'Actions' => Icons.bolt_rounded,
-      'Thinking & Study' => Icons.psychology_outlined,
-      'Academic' => Icons.school_outlined,
+      'Nature' => Icons.park_outlined,
+      'Education' => Icons.school_outlined,
+      'Personality' => Icons.diversity_3_outlined,
+      'Daily Life' => Icons.wb_sunny_outlined,
+      'Action' => Icons.bolt_rounded,
+      'Size' => Icons.straighten_rounded,
+      'Time' => Icons.schedule_rounded,
+      'Colours' => Icons.palette_outlined,
       _ => Icons.menu_book_rounded,
     };
   }
 
   Color _categoryColor(String category) {
     return switch (category) {
-      'Everyday' => const Color(0xFF6D28D9),
       'Emotions' => const Color(0xFFE56B4E),
-      'Size & Space' => const Color(0xFF0E9F8E),
-      'Actions' => const Color(0xFF2563EB),
-      'Thinking & Study' => const Color(0xFF9333EA),
-      'Academic' => const Color(0xFF0F766E),
+      'Nature' => const Color(0xFF15803D),
+      'Education' => const Color(0xFF4F46E5),
+      'Personality' => const Color(0xFF9333EA),
+      'Daily Life' => const Color(0xFF6D28D9),
+      'Action' => const Color(0xFF2563EB),
+      'Size' => const Color(0xFF0E9F8E),
+      'Time' => const Color(0xFFD97706),
+      'Colours' => const Color(0xFFDB2777),
       _ => const Color(0xFF6D28D9),
     };
   }

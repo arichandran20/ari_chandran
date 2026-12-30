@@ -47,10 +47,24 @@ class _InMemoryProgressRepository implements ProgressRepository {
 
 void main() {
   group('WordRepositoryImpl & OpporaController', () {
-    test('seed catalog contains 60 opposite pairs across 6 categories', () {
+    test('seed catalog contains 84 opposite pairs across 9 categories', () {
       final repo = WordRepositoryImpl();
-      expect(repo.getAllPairs().length, 60);
-      expect(repo.getCategories().length, 6);
+      expect(repo.getAllPairs().length, 84);
+      expect(repo.getCategories().length, 9);
+      expect(
+        repo.getCategories(),
+        containsAll([
+          'Daily Life',
+          'Emotions',
+          'Size',
+          'Action',
+          'Education',
+          'Nature',
+          'Personality',
+          'Time',
+          'Colours',
+        ]),
+      );
     });
 
     test('search filters by word, opposite, category, and difficulty', () {
@@ -60,8 +74,12 @@ void main() {
         contains('Lend'),
       );
       expect(
-        repo.searchPairs(category: 'Academic').length,
-        10,
+        repo.searchPairs(category: 'Education').length,
+        20,
+      );
+      expect(
+        repo.searchPairs(category: 'Nature').length,
+        6,
       );
       expect(
         repo.searchPairs(query: 'zzzz_no_match'),
@@ -178,11 +196,11 @@ void main() {
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('Card 2 of 60'), findsOneWidget);
+      expect(find.text('Card 2 of 84'), findsOneWidget);
 
       await tester.tap(find.text('Previous'));
       await tester.pumpAndSettle();
-      expect(find.text('Card 1 of 60'), findsOneWidget);
+      expect(find.text('Card 1 of 84'), findsOneWidget);
 
       await tester.tap(find.text('Quiz'));
       await tester.pumpAndSettle();
