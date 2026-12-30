@@ -7,6 +7,7 @@ import '../../core/utils/responsive.dart';
 import '../../domain/entities/opposite_pair.dart';
 import '../widgets/oppora_scope.dart';
 import '../widgets/stat_metric_card.dart';
+import 'leaderboard_screen.dart';
 import 'learning_history_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -153,6 +154,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(
         title: const Text('My Profile'),
         actions: [
+          IconButton(
+            tooltip: 'Leaderboard & badges',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LeaderboardScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.emoji_events_outlined),
+          ),
           IconButton(
             tooltip: 'Learning history',
             onPressed: () => Navigator.of(context).push(

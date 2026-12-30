@@ -9,6 +9,7 @@ import '../widgets/section_header.dart';
 import '../widgets/word_pair_card.dart';
 import 'daily_word_screen.dart';
 import 'fill_blank_screen.dart';
+import 'leaderboard_screen.dart';
 import 'matching_game_screen.dart';
 import 'profile_screen.dart';
 import 'speed_challenge_screen.dart';
@@ -154,6 +155,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? Icons.light_mode_rounded
                             : Icons.dark_mode_rounded,
                       ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    IconButton.filledTonal(
+                      tooltip: 'Leaderboard',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LeaderboardScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.emoji_events_outlined),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     IconButton.filledTonal(
