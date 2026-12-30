@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/entities/opposite_pair.dart';
+import 'motion_widgets.dart';
 
 class WordPairCard extends StatelessWidget {
   const WordPairCard({
@@ -25,11 +26,12 @@ class WordPairCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+    return PressScale(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,13 +66,19 @@ class WordPairCard extends StatelessWidget {
                     tooltip: isSaved ? 'Remove bookmark' : 'Save pair',
                     visualDensity: VisualDensity.compact,
                     onPressed: onToggleSaved,
-                    icon: Icon(
-                      isSaved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      color: isSaved
-                          ? AppTheme.highlightAccent
-                          : colors.onSurfaceVariant,
+                    icon: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      transitionBuilder: (child, animation) =>
+                          ScaleTransition(scale: animation, child: child),
+                      child: Icon(
+                        isSaved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        key: ValueKey<bool>(isSaved),
+                        color: isSaved
+                            ? AppTheme.highlightAccent
+                            : colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -131,6 +139,7 @@ class WordPairCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

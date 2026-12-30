@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_spacing.dart';
+import '../../presentation/widgets/motion_widgets.dart';
 
 abstract final class AppTheme {
   static const Color seedColor = Color(0xFF6D28D9);
@@ -204,6 +205,15 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: OpporaPageTransitionsBuilder(),
+          TargetPlatform.iOS: OpporaPageTransitionsBuilder(),
+          TargetPlatform.windows: OpporaPageTransitionsBuilder(),
+          TargetPlatform.macOS: OpporaPageTransitionsBuilder(),
+          TargetPlatform.linux: OpporaPageTransitionsBuilder(),
+        },
       ),
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant.withValues(alpha: 0.5),

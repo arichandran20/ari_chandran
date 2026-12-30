@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../widgets/motion_widgets.dart';
 import '../widgets/oppora_scope.dart';
 import 'explore_screen.dart';
 import 'flashcards_screen.dart';
@@ -118,10 +119,29 @@ class HomeShellScreen extends StatelessWidget {
             ),
             const VerticalDivider(width: 1),
             Expanded(
-              child: IndexedStack(
-                index: selectedIndex,
-                children: _pages,
-              ),
+              child: controller.isInitialized
+                  ? AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.015),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(selectedIndex),
+                        child: _pages[selectedIndex],
+                      ),
+                    )
+                  : const DashboardSkeleton(),
             ),
           ],
         ),
@@ -129,11 +149,31 @@ class HomeShellScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      body: IndexedStack(
-        index: selectedIndex,
-        children: _pages,
-      ),
+      body: controller.isInitialized
+          ? AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.015),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: KeyedSubtree(
+                key: ValueKey<int>(selectedIndex),
+                child: _pages[selectedIndex],
+              ),
+            )
+          : const DashboardSkeleton(),
       bottomNavigationBar: NavigationBar(
+        animationDuration: const Duration(milliseconds: 300),
         selectedIndex: selectedIndex,
         onDestinationSelected: controller.setTabIndex,
         destinations: [
