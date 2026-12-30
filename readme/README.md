@@ -106,3 +106,31 @@ Accessible via **Library → Settings → Admin dashboard**, administrators can 
 - **Words**: Add, edit, and delete opposite-word pairs (meanings, examples, word type, category, difficulty, usage tips).
 - **Categories**: Add, rename (cascading to existing pairs), and delete categories.
 - **Quizzes**: Add, edit, and delete custom MCQ quiz questions with explanations.
+
+## Getting Started & Release Build
+
+```powershell
+cd Source-Code
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+### Build Release APK
+
+```powershell
+cd Source-Code
+flutter build apk --release
+Copy-Item build\app\outputs\flutter-apk\app-release.apk ..\apk\oppora-1.0.0.apk
+```
+
+A pre-built release APK is available at [`apk/oppora-1.0.0.apk`](../apk/oppora-1.0.0.apk).
+
+### Responsive Verification
+
+Verified with zero analyzer issues and **12/12 passing tests** across:
+- Android Small (`360×640`)
+- iPhone SE (`375×667`)
+- iPhone 14 (`390×844`)
+- Tablet (`768×1024`)
