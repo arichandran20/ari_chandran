@@ -33,3 +33,27 @@ Learners often find it difficult to practise or apply opposite words without cle
 - **Saved Words & Learning History**: Bookmark favourites with search, category filter, undo removal, revision mode, and full study/quiz timeline.
 - **Profile, Leaderboard & Badges**: Editable username/avatar, daily & weekly rankings podium, and milestone badges.
 - **Light & Dark Modes**: Unified Material 3 theming with persistent theme switcher.
+
+## Categories & Learning Levels
+
+OPPORA ships with **84 curated opposite-word pairs** organized across **9 categories**:
+
+| Category | Pairs |
+| --- | ---: |
+| Daily Life | 10 |
+| Emotions | 10 |
+| Size | 10 |
+| Action | 10 |
+| Education | 20 |
+| Nature | 6 |
+| Personality | 6 |
+| Time | 6 |
+| Colours | 6 |
+
+### Progressive Difficulty Unlocking
+
+- **Beginner**: Unlocked for everyone.
+- **Intermediate**: Unlocks after mastering **5 pairs** or completing **1 quiz**.
+- **Advanced**: Unlocks after mastering **10 pairs** or completing **2 quizzes**.
+
+Every pair includes phonetics, word type, definitions, **3 easy example sentences** with dual-colour highlighting, and a plain-English usage guide.
