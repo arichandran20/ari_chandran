@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/oppora_scope.dart';
-import 'home_shell_screen.dart';
+import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.onFinished});
@@ -87,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 480),
-        pageBuilder: (_, _, _) => const HomeShellScreen(),
+        pageBuilder: (_, _, _) => const LoginScreen(),
         transitionsBuilder: (_, animation, _, child) {
           final curved = CurvedAnimation(
             parent: animation,
