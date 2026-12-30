@@ -86,3 +86,14 @@ OPPORA is built offline-first using **Hive** (`OfflineHiveStore`) alongside `sha
 - Caches **downloaded opposite-word pairs**, **bookmarks**, **learning history**, and **completed quizzes** locally in Hive boxes.
 - Queues offline progress updates and synchronizes automatically when connectivity is restored.
 - Includes an **Offline Access & Sync** screen (**Library → Settings → Offline access & sync**) to view cached counts, simulate offline mode, and trigger manual sync.
+
+## Text-to-Speech & Daily Reminders
+
+### Pronunciation Controls (`flutter_tts`)
+- Speaker buttons on Word Detail cards, all 3 example sentences, Daily Word, and both sides of every Flashcard.
+- Dedicated **PronunciationControlBar** with **Slow (`0.30` rate)** for beginners and **Normal (`0.48` rate)** speaking speeds, plus **Listen Pair** and **Stop** actions.
+
+### Daily Vocabulary Reminders
+- Enable or disable daily vocabulary reminders from **Library → Settings**.
+- Choose a preferred reminder time using Material 3 `showTimePicker`.
+- Preferences are persisted locally across app restarts.
