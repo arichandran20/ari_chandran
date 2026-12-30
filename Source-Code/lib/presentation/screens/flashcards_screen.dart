@@ -57,6 +57,29 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     });
   }
 
+  void _goToPrevious() {
+    if (_deck.isEmpty || _currentIndex == 0) return;
+    setState(() {
+      _currentIndex -= 1;
+      _isFlipped = false;
+    });
+  }
+
+  void _goToNext() {
+    if (_deck.isEmpty) return;
+    if (_currentIndex + 1 >= _deck.length) {
+      setState(() {
+        _isComplete = true;
+        _isFlipped = false;
+      });
+    } else {
+      setState(() {
+        _currentIndex += 1;
+        _isFlipped = false;
+      });
+    }
+  }
+
   void _rateCard(bool gotIt) {
     if (_deck.isEmpty) return;
     final controller = OpporaScope.of(context);
@@ -112,12 +135,12 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                       ],
                     ),
                   ),
-                  IconButton.filledTonal(
-                    tooltip: 'Shuffle deck',
+                  FilledButton.tonalIcon(
                     onPressed: _deck.length > 1
                         ? () => _rebuildDeck(shuffle: true)
                         : null,
-                    icon: const Icon(Icons.shuffle_rounded),
+                    icon: const Icon(Icons.shuffle_rounded, size: 18),
+                    label: const Text('Shuffle'),
                   ),
                 ],
               ),
@@ -217,12 +240,52 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.md),
+                              // Primary navigation controls: Previous • Flip • Next
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: _currentIndex > 0
+                                          ? _goToPrevious
+                                          : null,
+                                      icon: const Icon(Icons.arrow_back_rounded,
+                                          size: 18),
+                                      label: const Text('Previous'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Expanded(
+                                    child: FilledButton.tonalIcon(
+                                      onPressed: () => setState(
+                                        () => _isFlipped = !_isFlipped,
+                                      ),
+                                      icon: const Icon(Icons.flip_rounded,
+                                          size: 18),
+                                      label: Text(_isFlipped ? 'Front' : 'Flip'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Expanded(
+                                    child: FilledButton.icon(
+                                      onPressed: _goToNext,
+                                      icon: const Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Next'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              // Self-assessment mastery buttons
                               Row(
                                 children: [
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       onPressed: () => _rateCard(false),
-                                      icon: const Icon(Icons.replay_rounded),
+                                      icon: const Icon(Icons.replay_rounded,
+                                          size: 18),
                                       label: const Text('Still Learning'),
                                     ),
                                   ),
@@ -234,7 +297,8 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                         backgroundColor: AppTheme.successColor,
                                         foregroundColor: Colors.white,
                                       ),
-                                      icon: const Icon(Icons.check_rounded),
+                                      icon: const Icon(Icons.check_rounded,
+                                          size: 18),
                                       label: const Text('Got It'),
                                     ),
                                   ),

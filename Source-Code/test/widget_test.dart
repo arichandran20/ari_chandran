@@ -168,6 +168,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Flashcards'), findsOneWidget);
       expect(find.text('Tap card to reveal opposite'), findsOneWidget);
+      expect(find.text('Previous'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Shuffle'), findsOneWidget);
+
+      await tester.tap(find.text('Flip'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tap to flip back'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Card 2 of 60'), findsOneWidget);
+
+      await tester.tap(find.text('Previous'));
+      await tester.pumpAndSettle();
+      expect(find.text('Card 1 of 60'), findsOneWidget);
 
       await tester.tap(find.text('Quiz'));
       await tester.pumpAndSettle();
