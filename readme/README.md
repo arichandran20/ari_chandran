@@ -78,3 +78,11 @@ Source-Code/lib/
     ├── screens/          # Splash, Onboarding, Auth, Home, Search, Cards, Quiz, Games, Profile, Admin
     └── widgets/          # Reusable cards, flashcards, motion widgets, TTS bar, highlights
 ```
+
+## Offline Access & Synchronization
+
+OPPORA is built offline-first using **Hive** (`OfflineHiveStore`) alongside `shared_preferences`:
+
+- Caches **downloaded opposite-word pairs**, **bookmarks**, **learning history**, and **completed quizzes** locally in Hive boxes.
+- Queues offline progress updates and synchronizes automatically when connectivity is restored.
+- Includes an **Offline Access & Sync** screen (**Library → Settings → Offline access & sync**) to view cached counts, simulate offline mode, and trigger manual sync.
