@@ -8,6 +8,7 @@ import '../widgets/oppora_scope.dart';
 import '../widgets/section_header.dart';
 import '../widgets/word_pair_card.dart';
 import 'daily_word_screen.dart';
+import 'matching_game_screen.dart';
 import 'word_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -206,6 +207,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   pair: dailyPair,
                   onStartQuiz: () => controller.setTabIndex(3),
                   onPracticeCards: () => controller.setTabIndex(2),
+                  onMatchGame: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MatchingGameScreen(),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
@@ -929,11 +935,13 @@ class _DailyChallengeCard extends StatelessWidget {
     required this.pair,
     required this.onStartQuiz,
     required this.onPracticeCards,
+    required this.onMatchGame,
   });
 
   final OppositePair pair;
   final VoidCallback onStartQuiz;
   final VoidCallback onPracticeCards;
+  final VoidCallback onMatchGame;
 
   @override
   Widget build(BuildContext context) {
@@ -1007,6 +1015,11 @@ class _DailyChallengeCard extends StatelessWidget {
                   onPressed: onPracticeCards,
                   icon: const Icon(Icons.style_rounded, size: 18),
                   label: const Text('Flip Flashcards'),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: onMatchGame,
+                  icon: const Icon(Icons.extension_rounded, size: 18),
+                  label: const Text('Match Game'),
                 ),
               ],
             ),
