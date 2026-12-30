@@ -10,6 +10,7 @@ import '../widgets/empty_state_view.dart';
 import '../widgets/oppora_scope.dart';
 import '../widgets/word_pair_card.dart';
 import 'learning_history_screen.dart';
+import 'offline_sync_screen.dart';
 import 'word_detail_screen.dart';
 
 class SavedScreen extends StatelessWidget {
@@ -330,6 +331,30 @@ class SavedScreen extends StatelessWidget {
                       },
                       child: const Text('Change'),
                     ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.offline_pin_outlined,
+                      color: AppTheme.oppositeAccent,
+                    ),
+                    title: const Text(
+                      'Offline access & sync',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      'View cached words, bookmarks, history & sync status.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const OfflineSyncScreen(),
+                        ),
+                      );
+                    },
                   ),
                   const Divider(),
                   ListTile(

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../data/datasources/offline_hive_store.dart';
 import '../../domain/entities/learning_progress.dart';
 import '../../domain/entities/opposite_pair.dart';
 import '../../domain/entities/quiz_question.dart';
@@ -179,6 +180,12 @@ class OpporaController extends ChangeNotifier {
     _themeMode = loadedTheme;
     _hasCompletedOnboarding = onboardingDone;
     _reminderSettings = loadedReminder;
+    await OfflineHiveStore.instance.init();
+    await OfflineHiveStore.instance.cacheWordCatalog(allPairs);
+    await OfflineHiveStore.instance.mirrorProgress(
+      loadedProgress,
+      queueSync: false,
+    );
     _isInitialized = true;
     notifyListeners();
   }
@@ -326,6 +333,7 @@ class OpporaController extends ChangeNotifier {
     _progress = _progress.copyWith(savedIds: nextSaved);
     notifyListeners();
     await _progressRepository.saveProgress(_progress);
+    await OfflineHiveStore.instance.mirrorProgress(_progress);
   }
 
   Future<void> setMastered(String pairId, bool mastered) async {
@@ -372,6 +380,7 @@ class OpporaController extends ChangeNotifier {
     );
     notifyListeners();
     await _progressRepository.saveProgress(_progress);
+    await OfflineHiveStore.instance.mirrorProgress(_progress);
   }
 
   Future<void> resetProgress() async {
