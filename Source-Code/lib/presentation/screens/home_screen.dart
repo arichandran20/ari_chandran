@@ -10,6 +10,7 @@ import '../widgets/word_pair_card.dart';
 import 'daily_word_screen.dart';
 import 'fill_blank_screen.dart';
 import 'matching_game_screen.dart';
+import 'true_false_screen.dart';
 import 'word_detail_screen.dart';
 import 'word_scramble_screen.dart';
 
@@ -222,6 +223,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   onWordScramble: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const WordScrambleScreen(),
+                    ),
+                  ),
+                  onTrueFalse: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TrueFalseScreen(),
                     ),
                   ),
                 ),
@@ -950,6 +956,7 @@ class _DailyChallengeCard extends StatelessWidget {
     required this.onMatchGame,
     required this.onFillBlank,
     required this.onWordScramble,
+    required this.onTrueFalse,
   });
 
   final OppositePair pair;
@@ -958,6 +965,7 @@ class _DailyChallengeCard extends StatelessWidget {
   final VoidCallback onMatchGame;
   final VoidCallback onFillBlank;
   final VoidCallback onWordScramble;
+  final VoidCallback onTrueFalse;
 
   @override
   Widget build(BuildContext context) {
@@ -1046,6 +1054,11 @@ class _DailyChallengeCard extends StatelessWidget {
                   onPressed: onWordScramble,
                   icon: const Icon(Icons.sort_by_alpha_rounded, size: 18),
                   label: const Text('Word Scramble'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: onTrueFalse,
+                  icon: const Icon(Icons.fact_check_outlined, size: 18),
+                  label: const Text('True / False'),
                 ),
               ],
             ),
