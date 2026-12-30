@@ -7,6 +7,7 @@ import '../../domain/entities/opposite_pair.dart';
 import '../widgets/oppora_scope.dart';
 import '../widgets/section_header.dart';
 import '../widgets/word_pair_card.dart';
+import 'daily_word_screen.dart';
 import 'word_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -176,8 +177,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 _DailySpotlightCard(
                   pair: dailyPair,
                   isSaved: controller.isSaved(dailyPair.id),
-                  onStudy: () =>
-                      _openDetail(context, dailyPair, controller.allPairs),
+                  onStudy: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DailyWordScreen(),
+                    ),
+                  ),
                   onToggleSaved: () => controller.toggleSaved(dailyPair.id),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -593,8 +597,8 @@ class _DailySpotlightCard extends StatelessWidget {
               backgroundColor: Colors.white,
               foregroundColor: const Color(0xFF5B21B6),
             ),
-            icon: const Icon(Icons.auto_stories_rounded),
-            label: const Text('Study examples & tip'),
+            icon: const Icon(Icons.calendar_month_rounded),
+            label: const Text('Daily word & calendar'),
           ),
         ],
       ),
