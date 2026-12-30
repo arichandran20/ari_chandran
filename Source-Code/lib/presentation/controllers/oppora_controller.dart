@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../data/datasources/offline_hive_store.dart';
+import '../../data/repositories/word_repository_impl.dart';
 import '../../domain/entities/learning_progress.dart';
 import '../../domain/entities/opposite_pair.dart';
 import '../../domain/entities/quiz_question.dart';
@@ -35,6 +36,10 @@ class OpporaController extends ChangeNotifier {
   String? _selectedCategory;
   WordDifficulty? _selectedDifficulty;
 
+  // Admin custom categories & custom quiz questions
+  final List<String> _extraCategories = <String>[];
+  final List<QuizQuestion> _customQuizQuestions = <QuizQuestion>[];
+
   // Getters
   bool get isInitialized => _isInitialized;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
@@ -48,7 +53,115 @@ class OpporaController extends ChangeNotifier {
   WordDifficulty? get selectedDifficulty => _selectedDifficulty;
 
   List<OppositePair> get allPairs => _wordRepository.getAllPairs();
-  List<String> get categories => _wordRepository.getCategories();
+  List<String> get categories {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final c in _wordRepository.getCategories()) {
+      if (seen.add(c)) result.add(c);
+    }
+    for (final c in _extraCategories) {
+      if (seen.add(c)) result.add(c);
+    }
+    return List.unmodifiable(result);
+  }
+
+  List<QuizQuestion> get customQuizQuestions =>
+      List.unmodifiable(_customQuizQuestions);
+
+  // ── Admin Content Management CRUD ────────────────────────────────────────
+  Future<void> adminAddPair(OppositePair pair) async {
+    final repo = _wordRepository;
+    if (repo is WordRepositoryImpl) {
+      repo.addPair(pair);
+    }
+    _extraCategories.removeWhere((c) => c == pair.category);
+    notifyListeners();
+    await OfflineHiveStore.instance.cacheWordCatalog(allPairs);
+  }
+
+  Future<void> adminUpdatePair(OppositePair updated) async {
+    final repo = _wordRepository;
+    if (repo is WordRepositoryImpl) {
+      repo.updatePair(updated);
+    }
+    notifyListeners();
+    await OfflineHiveStore.instance.cacheWordCatalog(allPairs);
+  }
+
+  Future<void> adminDeletePair(String pairId) async {
+    final repo = _wordRepository;
+    if (repo is WordRepositoryImpl) {
+      repo.deletePair(pairId);
+    }
+    final nextSaved = Set<String>.from(_progress.savedIds)..remove(pairId);
+    final nextMastered = Set<String>.from(_progress.masteredIds)
+      ..remove(pairId);
+    final nextStudied = Set<String>.from(_progress.studiedIds)..remove(pairId);
+    _progress = _progress.copyWith(
+      savedIds: nextSaved,
+      masteredIds: nextMastered,
+      studiedIds: nextStudied,
+    );
+    notifyListeners();
+    await _progressRepository.saveProgress(_progress);
+    await OfflineHiveStore.instance.cacheWordCatalog(allPairs);
+  }
+
+  void adminAddCategory(String name) {
+    final cleaned = name.trim();
+    if (cleaned.isEmpty) return;
+    if (categories.any((c) => c.toLowerCase() == cleaned.toLowerCase())) return;
+    _extraCategories.add(cleaned);
+    notifyListeners();
+  }
+
+  Future<void> adminRenameCategory(String oldName, String newName) async {
+    final cleaned = newName.trim();
+    if (cleaned.isEmpty || cleaned == oldName) return;
+    final repo = _wordRepository;
+    if (repo is WordRepositoryImpl) {
+      repo.renameCategory(oldName, cleaned);
+    }
+    final extraIndex = _extraCategories.indexOf(oldName);
+    if (extraIndex != -1) {
+      _extraCategories[extraIndex] = cleaned;
+    }
+    if (_selectedCategory == oldName) {
+      _selectedCategory = cleaned;
+    }
+    notifyListeners();
+    await OfflineHiveStore.instance.cacheWordCatalog(allPairs);
+  }
+
+  Future<void> adminDeleteCategory(String categoryName) async {
+    final repo = _wordRepository;
+    if (repo is WordRepositoryImpl) {
+      repo.deleteCategory(categoryName);
+    }
+    _extraCategories.remove(categoryName);
+    if (_selectedCategory == categoryName) {
+      _selectedCategory = null;
+    }
+    notifyListeners();
+    await OfflineHiveStore.instance.cacheWordCatalog(allPairs);
+  }
+
+  void adminAddQuizQuestion(QuizQuestion question) {
+    _customQuizQuestions.insert(0, question);
+    notifyListeners();
+  }
+
+  void adminUpdateQuizQuestion(int index, QuizQuestion question) {
+    if (index < 0 || index >= _customQuizQuestions.length) return;
+    _customQuizQuestions[index] = question;
+    notifyListeners();
+  }
+
+  void adminDeleteQuizQuestion(int index) {
+    if (index < 0 || index >= _customQuizQuestions.length) return;
+    _customQuizQuestions.removeAt(index);
+    notifyListeners();
+  }
 
   OppositePair get dailyPair => _wordRepository.getDailyPair(DateTime.now());
 

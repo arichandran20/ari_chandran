@@ -160,6 +160,57 @@ void main() {
       }
       expect(controller.isLevelUnlocked(WordDifficulty.advanced), isTrue);
     });
+
+    test('admin dashboard CRUD manages words, categories, and quiz items', () async {
+      final controller = OpporaController(
+        wordRepository: WordRepositoryImpl(),
+        progressRepository: _InMemoryProgressRepository(),
+      );
+      await controller.init();
+
+      final initialCount = controller.allPairs.length;
+      controller.adminAddCategory('Travel');
+      expect(controller.categories, contains('Travel'));
+
+      await controller.adminAddPair(
+        const OppositePair(
+          id: 'admin_test_01',
+          word: 'Depart',
+          wordPhonetic: '/dɪˈpɑːrt/',
+          wordDefinition: 'Leave to begin a trip.',
+          wordExample: 'Trains depart on time.',
+          opposite: 'Return',
+          oppositePhonetic: '/rɪˈtɜːrn/',
+          oppositeDefinition: 'Come back to a place.',
+          oppositeExample: 'We return tonight.',
+          partOfSpeech: 'Verb',
+          category: 'Travel',
+          difficulty: WordDifficulty.beginner,
+          usageTip: 'Use depart for leaving and return for coming back.',
+          contextSentence: 'Our plane will _____ at noon.',
+          contextAnswer: 'Depart',
+        ),
+      );
+      expect(controller.allPairs.length, initialCount + 1);
+
+      await controller.adminDeletePair('admin_test_01');
+      expect(controller.allPairs.length, initialCount);
+
+      final fallbackPair = controller.allPairs.first;
+      controller.adminAddQuizQuestion(
+        QuizQuestion(
+          pair: fallbackPair,
+          mode: QuizMode.matchOpposite,
+          prompt: 'Bright',
+          options: const ['Dull', 'Warm', 'Open', 'Fast'],
+          correctAnswer: 'Dull',
+          explanation: 'Dull is the opposite of bright.',
+        ),
+      );
+      expect(controller.customQuizQuestions.length, 1);
+      controller.adminDeleteQuizQuestion(0);
+      expect(controller.customQuizQuestions, isEmpty);
+    });
   });
 
   group('OPPORA Widget Tests', () {

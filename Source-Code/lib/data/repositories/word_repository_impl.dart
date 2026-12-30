@@ -4,9 +4,53 @@ import '../datasources/opposites_seed_data.dart';
 
 class WordRepositoryImpl implements WordRepository {
   WordRepositoryImpl({List<OppositePair>? pairs})
-      : _pairs = pairs ?? kOppositesSeedData;
+      : _pairs = List<OppositePair>.from(pairs ?? kOppositesSeedData);
 
   final List<OppositePair> _pairs;
+
+  void addPair(OppositePair pair) {
+    _pairs.insert(0, pair);
+  }
+
+  void updatePair(OppositePair updated) {
+    final index = _pairs.indexWhere((p) => p.id == updated.id);
+    if (index != -1) {
+      _pairs[index] = updated;
+    }
+  }
+
+  void deletePair(String id) {
+    _pairs.removeWhere((p) => p.id == id);
+  }
+
+  void renameCategory(String oldName, String newName) {
+    for (int i = 0; i < _pairs.length; i++) {
+      final p = _pairs[i];
+      if (p.category == oldName) {
+        _pairs[i] = OppositePair(
+          id: p.id,
+          word: p.word,
+          wordPhonetic: p.wordPhonetic,
+          wordDefinition: p.wordDefinition,
+          wordExample: p.wordExample,
+          opposite: p.opposite,
+          oppositePhonetic: p.oppositePhonetic,
+          oppositeDefinition: p.oppositeDefinition,
+          oppositeExample: p.oppositeExample,
+          partOfSpeech: p.partOfSpeech,
+          category: newName,
+          difficulty: p.difficulty,
+          usageTip: p.usageTip,
+          contextSentence: p.contextSentence,
+          contextAnswer: p.contextAnswer,
+        );
+      }
+    }
+  }
+
+  void deleteCategory(String categoryName) {
+    _pairs.removeWhere((p) => p.category == categoryName);
+  }
 
   @override
   List<OppositePair> getAllPairs() => List.unmodifiable(_pairs);
