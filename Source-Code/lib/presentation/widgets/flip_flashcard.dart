@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_spacing.dart';
+import '../../core/services/tts_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/entities/opposite_pair.dart';
 
@@ -99,6 +100,25 @@ class _FlashcardFront extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                       ),
                       const Spacer(),
+                      IconButton(
+                        tooltip: 'Pronounce ${pair.word} slowly',
+                        onPressed: () => TtsService.instance.speak(
+                          pair.word,
+                          speedOverride: SpeechSpeed.slow,
+                        ),
+                        icon: Icon(
+                          Icons.slow_motion_video_rounded,
+                          color: colors.primary,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Pronounce ${pair.word}',
+                        onPressed: () => TtsService.instance.speak(pair.word),
+                        icon: Icon(
+                          Icons.volume_up_rounded,
+                          color: colors.primary,
+                        ),
+                      ),
                       IconButton(
                         tooltip: isSaved ? 'Remove bookmark' : 'Save pair',
                         onPressed: onToggleSaved,
@@ -247,6 +267,26 @@ class _FlashcardBack extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
+                      IconButton(
+                        tooltip: 'Pronounce ${pair.opposite} slowly',
+                        onPressed: () => TtsService.instance.speak(
+                          pair.opposite,
+                          speedOverride: SpeechSpeed.slow,
+                        ),
+                        icon: const Icon(
+                          Icons.slow_motion_video_rounded,
+                          color: AppTheme.oppositeAccent,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Pronounce ${pair.opposite}',
+                        onPressed: () =>
+                            TtsService.instance.speak(pair.opposite),
+                        icon: const Icon(
+                          Icons.volume_up_rounded,
+                          color: AppTheme.oppositeAccent,
+                        ),
+                      ),
                       IconButton(
                         tooltip: isSaved ? 'Remove bookmark' : 'Save pair',
                         onPressed: onToggleSaved,

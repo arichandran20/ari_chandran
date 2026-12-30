@@ -8,6 +8,7 @@ import '../../core/utils/responsive.dart';
 import '../../domain/entities/opposite_pair.dart';
 import '../widgets/highlighted_opposite_text.dart';
 import '../widgets/oppora_scope.dart';
+import '../widgets/pronunciation_control_bar.dart';
 
 class WordDetailScreen extends StatefulWidget {
   const WordDetailScreen({
@@ -28,6 +29,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   late int _currentIndex;
   bool _markedInitial = false;
   String? _speakingKey;
+  SpeechSpeed _speechSpeed = TtsService.instance.speed;
 
   @override
   void initState() {
@@ -82,9 +84,16 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     OpporaScope.of(context).markStudied(related.id);
   }
 
-  Future<void> _speak(String key, String text) async {
+  Future<void> _speak(
+    String key,
+    String text, {
+    SpeechSpeed? speedOverride,
+  }) async {
     setState(() => _speakingKey = key);
-    final ok = await TtsService.instance.speak(text);
+    final ok = await TtsService.instance.speak(
+      text,
+      speedOverride: speedOverride,
+    );
     if (!mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(context)
@@ -93,8 +102,21 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
           SnackBar(content: Text('Pronunciation: "$text"')),
         );
     }
-    await Future<void>.delayed(const Duration(milliseconds: 900));
+    await Future<void>.delayed(
+      Duration(
+        milliseconds: (speedOverride ?? _speechSpeed) == SpeechSpeed.slow
+            ? 1400
+            : 900,
+      ),
+    );
     if (mounted && _speakingKey == key) {
+      setState(() => _speakingKey = null);
+    }
+  }
+
+  Future<void> _stopSpeaking() async {
+    await TtsService.instance.stop();
+    if (mounted) {
       setState(() => _speakingKey = null);
     }
   }
@@ -179,6 +201,28 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                         label: Text('Mastered'),
                       ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Pronunciation controls with slow speed for beginners
+                PronunciationControlBar(
+                  speed: _speechSpeed,
+                  isSpeaking: _speakingKey != null,
+                  onSpeedChanged: (speed) async {
+                    setState(() => _speechSpeed = speed);
+                    await TtsService.instance.setSpeed(speed);
+                  },
+                  onListenNormal: () => _speak(
+                    'both',
+                    '${_currentPair.word}. Opposite: ${_currentPair.opposite}.',
+                    speedOverride: _speechSpeed,
+                  ),
+                  onListenSlow: () => _speak(
+                    'both_slow',
+                    '${_currentPair.word}. Opposite: ${_currentPair.opposite}.',
+                    speedOverride: SpeechSpeed.slow,
+                  ),
+                  onStop: _stopSpeaking,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
